@@ -77,14 +77,10 @@ def candidates(vals: dict) -> list:
 RENT_CAT, CASH_CAT = "Rent", "Cash (household)"
 
 def split_rent(df):
-    """Rent is paid in cash, so the first rent_monthly (tracker.json, default 13,000) of each month's cash
+    """If rent is paid in cash, the first rent_monthly (profile.json, 0 = no cash rent) of each month's cash
     withdrawals is 'Rent' and the rest stays 'Cash (household)'. A withdrawal that crosses the line is split into
     two rows. Older re-tags to the old combined category count as household cash."""
-    import json
-    try:
-        rent = float(json.loads((Path(__file__).resolve().parent / "tracker.json").read_text(encoding="utf-8")).get("rent_monthly", 13000))
-    except Exception:
-        rent = 13000.0
+    rent = float(PROFILE.get("rent_monthly") or 0)
     df.loc[df.category == "Cash (rent + household)", "category"] = CASH_CAT
     cash = df[(df.category == CASH_CAT) & (df.kind == "debit")].sort_values(["date", "amount"])
     extra = []
@@ -459,8 +455,7 @@ def report(df, skipped):
             for c in row:
                 c.number_format = '0.0"%";[Red]-0.0"%"' if ws.cell(1, c.column).value == "Saved % of earnings" else '#,##0;[Red]-#,##0'
         from cashflow import weekly_rows, WEEK_COLUMNS
-        import json as _j
-        allow = _j.loads((ROOT / "pipeline" / "tracker.json").read_text(encoding="utf-8")).get("weekly_spend_allowance", 1600)
+        allow = PROFILE["daily_limit"] * 7
         wk = pd.DataFrame(weekly_rows(df.to_dict("records"), allow))
         wk = wk[[k for k, _ in WEEK_COLUMNS]].rename(columns=dict(WEEK_COLUMNS)).iloc[::-1]   # newest week first
         wk.to_excel(xw, sheet_name="Weekly", index=False)
