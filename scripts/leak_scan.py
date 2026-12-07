@@ -25,11 +25,21 @@ def _pattern(term):
     return re.compile(left + t + right, re.IGNORECASE)
 
 
+def _files(root):
+    """In a git repo: what git would push (tracked + new, not ignored). Elsewhere: every file."""
+    if (root / ".git").exists():
+        import subprocess
+        r = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=root, capture_output=True)
+        if r.returncode == 0:                          # not a real repo: fall back to every file
+            return sorted(root / f for f in r.stdout.decode("utf-8").split("\0") if f)
+    return sorted(root.rglob("*"))
+
+
 def scan(root, terms):
     root = Path(root)
     pats = [(t, _pattern(t)) for t in terms]
     hits = []
-    for p in sorted(root.rglob("*")):
+    for p in _files(root):
         if not p.is_file() or any(part in SKIP_DIRS for part in p.relative_to(root).parts):
             continue
         data = p.read_bytes()

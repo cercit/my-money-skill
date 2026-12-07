@@ -42,3 +42,12 @@ def test_cli_exit_code(tmp_path, capsys):
     assert main(["--terms", str(terms), "--root", str(repo)]) == 1
     out = capsys.readouterr().out
     assert "bad.py:1" in out and "ZORBLEX" in out
+
+
+def test_git_ignored_files_skipped(tmp_path):
+    import subprocess
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / ".gitignore").write_text("secret.txt\n", encoding="utf-8")
+    (tmp_path / "secret.txt").write_text("ZORBLEX\n", encoding="utf-8")
+    (tmp_path / "new.py").write_text("ZORBLEX\n", encoding="utf-8")          # untracked but not ignored: still scanned
+    assert [h[0] for h in scan(tmp_path, ["ZORBLEX"])] == ["new.py"]

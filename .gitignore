@@ -15,3 +15,12 @@ sync-config.json
 docs/leak-baseline.txt
 __pycache__/
 .pytest_cache/
+/dashboard*.html
+/my-money/
+*.log
+*_state.json
+notes_inbox.json
+note_retags.json
+category_overrides.json
+pocket_set.json
+passbook_start.json

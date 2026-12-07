@@ -1,0 +1,118 @@
+{
+  "name": "Priya",
+  "email": "",
+  "app_url": "",
+  "salary": {
+    "amount": 60000,
+    "day": 1,
+    "employer_words": [
+      "ACME CORP"
+    ]
+  },
+  "other_income": {
+    "amount": 0
+  },
+  "own_words": [
+    "PRIYA SHARMA"
+  ],
+  "cashout_words": [],
+  "bonus_words": [],
+  "accounts": [
+    {
+      "id": "HDFC-Savings",
+      "kind": "bank",
+      "reader": "hdfc_xls"
+    },
+    {
+      "id": "HDFC-Card",
+      "kind": "card",
+      "reader": "hdfccc_pdf",
+      "last4": "1234"
+    }
+  ],
+  "main_bank": "HDFC-Savings",
+  "main_card": "HDFC card",
+  "loans": [],
+  "cards": [],
+  "fixed": [
+    {
+      "name": "Rent",
+      "amount": 15000,
+      "categories": [
+        "Rent"
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "amount": 600,
+      "categories": [
+        "Subscriptions & digital"
+      ]
+    }
+  ],
+  "goal": "safety",
+  "pause": {
+    "label": "Food delivery",
+    "payees": [
+      "SWIGGY",
+      "ZOMATO"
+    ]
+  },
+  "daily_limit": 400,
+  "card_cap": 10000,
+  "rent_monthly": 0,
+  "emergency_target": 100000,
+  "save_target": 8000,
+  "level": 1,
+  "tone": "gentle",
+  "features": {
+    "passbook": {
+      "on": true,
+      "why": ""
+    },
+    "gaps": {
+      "on": true,
+      "why": ""
+    },
+    "budget": {
+      "on": true,
+      "why": ""
+    },
+    "debt": {
+      "on": true,
+      "why": ""
+    },
+    "cards": {
+      "on": true,
+      "why": ""
+    },
+    "habits": {
+      "on": false,
+      "why": "streaks feel childish"
+    },
+    "nudges": {
+      "on": true,
+      "why": ""
+    },
+    "investments": {
+      "on": false,
+      "why": ""
+    },
+    "phone": {
+      "on": false,
+      "why": ""
+    },
+    "daily_update": {
+      "on": false,
+      "why": ""
+    }
+  },
+  "wants": [
+    "know where my salary goes",
+    "save for a bike"
+  ],
+  "start_balance": {
+    "date": "2026-12-01",
+    "balance": 42000
+  }
+}
