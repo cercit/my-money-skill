@@ -1,0 +1,17 @@
+# personal data never goes in this repo
+*.csv
+*.xls
+*.xlsx
+*.xlsb
+*.pdf
+passwords.env
+*.env
+profile.json
+statements/
+output/
+inbox/
+tracker.json
+sync-config.json
+docs/leak-baseline.txt
+__pycache__/
+.pytest_cache/
