@@ -30,4 +30,4 @@ else
   git clone https://github.com/cercit/my-money-skill.git "$dest"
 fi
 
-"$py" "$dest/scripts/setup.py"
+"$py" "$dest/scripts/setup.py" --home "$HOME"
