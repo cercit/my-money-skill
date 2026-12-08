@@ -42,6 +42,10 @@ Ask "What do you want to change?" Re-ask only that part of `references/onboardin
 
 Open `<skill>/dashboard.html` in their browser. If it is more than a day old, say so and offer `/money update`.
 
+## /money demo
+
+Show the app with a made-up person before they set up their own. Run `python "<skill>/scripts/make_demo.py" priya` and open the page it prints. Arjun (loans and four cards) and Meena (no salary, UPI and cash) are there too. Their data is invented; nothing of the user's is touched.
+
 ## Money questions
 
 For "Where did my money go?", "Can I afford ...?", "Why is my balance lower than I thought?" and the like, use the `money-coach` agent. It answers from their own `output/transactions.csv`, passbook and profile, and never guesses a number it can't find.

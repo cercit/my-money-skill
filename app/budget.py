@@ -33,7 +33,7 @@ def _match(line, r):
 def simulate(tx, cfg):
     if not cfg:
         return None
-    start = cfg.get("start", "2026-04")
+    start = cfg.get("start", "2026-04") or "0000-00"   # "" = from the first month of data
     months = sorted({r["month"] for r in tx if r["month"] >= start})
     inc, fixed = cfg["income"], cfg["fixed"]
     out = []

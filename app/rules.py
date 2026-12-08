@@ -26,7 +26,8 @@ SMALL_UPI_LIMIT = 200   # UPI payments at or below this go to "Small UPI"
 
 
 def all_rules(profile):
-    """The pause rule from the profile first, then the starter rules."""
-    from money_profile import pause_rule
+    """The pause rule from the profile first, then the user's fixed bills named by payee words, then the starter rules."""
+    from money_profile import pause_rule, _words
     pr = pause_rule(profile)
-    return ([pr] if pr else []) + RULES
+    fixed = [((f.get("categories") or [f["name"]])[0], w) for f in profile.get("fixed", []) if (w := _words(f.get("words")))]
+    return ([pr] if pr else []) + fixed + RULES

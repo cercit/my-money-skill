@@ -4,6 +4,9 @@ A money app that lives on your laptop and is shaped to what you want. Claude bui
 
 ## First day
 
+Want to look first? Type `/money demo` to see the app with a made-up person's money.
+
+
 1. **Install.** In PowerShell:
    ```
    gh repo clone cercit/my-money-skill "$HOME\.claude\skills\money"; python "$HOME\.claude\skills\money\scripts\setup.py"

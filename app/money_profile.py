@@ -161,7 +161,7 @@ def _budget(p):
     for f in p["fixed"]:
         if float(f.get("amount") or 0) > 0:
             fixed.append({"name": f["name"], "plan": float(f["amount"]), "categories": f.get("categories") or ["Other"]})
-    return {"start": date.today().strftime("%Y-%m"), "save_target": p["save_target"], "note": "",
+    return {"start": "", "save_target": p["save_target"], "note": "",
             "income": [{"name": "Salary", "plan": float(p["salary"].get("amount") or 0), "categories": ["Income: salary"]},
                        {"name": "Other income", "plan": float(p["other_income"].get("amount") or 0), "categories": ["Income: other"]}],
             "fixed": fixed}

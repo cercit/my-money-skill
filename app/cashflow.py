@@ -10,7 +10,13 @@ CARD_BILLS = ["Card bill payments"]
 COINS = [__import__("money_profile").load_profile()["pause"]["label"]]   # the spending the user pauses
 SAVED = ["Investing"]
 SKIP = ["Self transfers"]            # moving money between his own accounts: neither in nor out
-BANKS = ["HDFC-Savings", "slice-Savings"]
+def _banks():
+    """The user's bank accounts from profile.json; the old two names if the profile lists none."""
+    ids = [a["id"] for a in __import__("money_profile").load_profile()["accounts"] if a.get("kind", "bank") == "bank"]
+    return ids or ["HDFC-Savings", "slice-Savings"]
+
+
+BANKS = _banks()
 ONE_OFF_LOAN = 50000                 # a single loan payment this big is a payoff, not an EMI
 
 COLUMNS = [
