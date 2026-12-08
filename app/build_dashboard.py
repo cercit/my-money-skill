@@ -31,6 +31,20 @@ def load_tx():
     return rows
 
 
+# Which features switch off which modules. A tracker with no "features" (an old one) keeps everything.
+FEATURE_MODULES = {"investments": {"investments"}, "cards": {"card_statements"},
+                   "budget": {"budget_sim", "budget2"}, "gaps": {"gaps"}}
+
+
+def modules_off(tracker):
+    feats = tracker.get("features") or {}
+    off = set()
+    for name, mods in FEATURE_MODULES.items():
+        if (feats.get(name) or {}).get("on", True) is False:
+            off |= mods
+    return off
+
+
 def js(obj):
     # Safe to drop inside <script>: no closing tags can break out.
     return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
@@ -44,31 +58,37 @@ def build():
         from money_profile import load_profile, tracker_from_profile
         tracker = tracker_from_profile(load_profile())
     html = TEMPLATE.read_text(encoding="utf-8")
+    off = modules_off(tracker)              # features the user said no to in setup: their modules are not run
     try:                                    # Investments page: activity read from the mails (+ holdings once a CDSL statement is read)
-        from investments import collect
-        tracker["investments"] = collect()
+        if "investments" not in off:
+            from investments import collect
+            tracker["investments"] = collect()
     except Exception as e:                  # never let this stop the dashboard
         print(f"investments skipped: {e}")
     # 11 Nov 2026: total investments count toward the emergency fund. tracker.json "saved" stays the cash part.
-    ef = tracker.setdefault("emergency_fund", {"target": 75000, "saved": 0})
+    ef = tracker.setdefault("emergency_fund", {"target": 0, "saved": 0})
     hold = (tracker.get("investments") or {}).get("holdings") or {}
     ef["cash_saved"] = ef.get("saved", 0) or 0
     ef["investments"] = round(hold.get("total") or 0)
     ef["investments_as_of"] = hold.get("as_of")
     ef["saved"] = ef["cash_saved"] + ef["investments"]
     try:                                    # card statements: amount due + due date on each card (card_statements.py)
-        from card_statements import apply as stmt_apply
-        stmt_apply(tracker, tx)
+        if "card_statements" not in off:
+            from card_statements import apply as stmt_apply
+            stmt_apply(tracker, tx)
     except Exception as e:
         print(f"card statements skipped: {e}")
     try:                                    # ledger: HDFC balance checkpoints vs recorded rows, gaps to ask the user about (ledger.py)
         from ledger import build as ledger_build
         tracker["ledger"] = ledger_build(tx)
+        if "gaps" in off:                   # passbook stays; no "money moved with no record" questions
+            tracker["ledger"]["open_gaps"] = []
     except Exception as e:
         print(f"ledger skipped: {e}")
     try:                                    # Budget page: the plan in tracker.json run on every month (budget.py)
-        from budget import simulate
-        tracker["budget_sim"] = simulate(tx, tracker.get("monthly_budget"))
+        if "budget_sim" not in off:
+            from budget import simulate
+            tracker["budget_sim"] = simulate(tx, tracker.get("monthly_budget"))
     except Exception as e:
         print(f"budget skipped: {e}")
     try:                                    # TEST site screens (Today / Month / Debt plan / Bills / Goals): release_a.py
@@ -77,8 +97,9 @@ def build():
     except Exception as e:
         print(f"new screens skipped: {e}")
     try:                                    # TEST site budget v2 (docs/budget-design-2026-11-14.md)
-        from budget2 import build as b2_build
-        tracker["budget2"] = b2_build(tx, tracker)
+        if "budget2" not in off:
+            from budget2 import build as b2_build
+            tracker["budget2"] = b2_build(tx, tracker)
     except Exception as e:
         print(f"budget v2 skipped: {e}")
     try:                                    # notes from the app: what the 6 AM run did with each, and the cash log
@@ -102,7 +123,7 @@ def build():
         print(f"balances skipped: {e}")
     from cashflow import cashflow_rows, COLUMNS, weekly_rows, WEEK_SKIP, WEEK_IN, FIXED, BANKS, ONE_OFF_LOAN
     cf = cashflow_rows(tx)
-    wk = weekly_rows(tx, tracker.get("weekly_spend_allowance", 1600))
+    wk = weekly_rows(tx, tracker.get("weekly_spend_allowance", 0))
     wkcfg = {"skip": WEEK_SKIP, "inc": WEEK_IN, "fixed": FIXED, "banks": BANKS, "oneoff": ONE_OFF_LOAN}
     html = (html.replace("/*__CF__*/[]", js(cf)).replace("/*__CFCOLS__*/[]", js(COLUMNS))
                 .replace("/*__WK__*/[]", js(wk)).replace("/*__WKCFG__*/{}", js(wkcfg))

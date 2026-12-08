@@ -4,7 +4,7 @@ The plan lives in tracker.json "monthly_budget". Money in is read from the bank 
 counted where it was spent (bank UPI/cash AND card purchases), the same way the weekly page counts it.
 Left out of "out": card bill payments (the purchases are already counted), moving his own money,
 card cash-outs (that is borrowing, shown under money in), and one-off loan payoffs (debt swapped).
-Whatever is not in a fixed line falls into "Everything else" (food, shopping, UPI, coins, fees...).
+Whatever is not in a fixed line falls into "Everything else" (food, shopping, UPI, fees...).
 build_dashboard.py passes the result to the page as tracker["budget_sim"].
 """
 from cashflow import BANKS, ONE_OFF_LOAN

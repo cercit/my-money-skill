@@ -21,7 +21,7 @@ COLUMNS = [
     ("fixed", "Fixed (EMI, rent, bills, insurance, subs)"),
     ("card_bills", "Card bills paid"),
     ("everyday", "Everyday (UPI, food, travel, shopping)"),
-    ("coins", "Coins"),
+    ("coins", __import__("money_profile").load_profile()["pause"]["label"]),
     ("spent", "Total spent"),
     ("surplus", "Surplus / gap"),
     ("rate", "Saved % of earnings"),

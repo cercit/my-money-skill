@@ -180,4 +180,5 @@ def tracker_from_profile(p):
         "loans": copy.deepcopy(p["loans"]), "cards": copy.deepcopy(p["cards"]),
         "monthly_budget": _budget(p), "routines": _routines(p), "habits_start": today,
         "rules": [], "actions": [], "assets": {"items": []}, "cancelled_mandates": [],
+        "main_bank": p["main_bank"], "budget": [], "payoff_order": [], "objectives": {}, "credit_scores": {},
     }

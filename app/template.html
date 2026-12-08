@@ -704,6 +704,7 @@ body.hide-amounts .amt,body.hide-amounts .p-num,body.hide-amounts .goal .t span:
 .ra-earned{display:flex;flex-wrap:wrap;gap:8px}.ra-earned span{border:1px solid var(--good);background:var(--good-bg);border-radius:999px;padding:6px 11px;font-size:13.5px;font-weight:600}
 .ra-more{border-style:dashed!important;border-color:var(--line)!important;background:transparent!important;color:var(--muted);cursor:pointer}
 #ra-safe{border-top:4px solid var(--accent)}
+.feat-off{display:none!important}
 
 .b2-months{display:flex;gap:6px;margin:0 0 14px}.b2-months button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13.5px inherit;padding:8px 4px;border-radius:12px;cursor:pointer}
 .b2-months button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -760,30 +761,30 @@ body.hide-amounts .amt,body.hide-amounts .p-num,body.hide-amounts .goal .t span:
   </div>
   <div class="grid2">
     <div class="card yday tapcard" id="ov-yday" role="button" tabindex="0"></div>
-    <div class="card" id="td-habits"></div>
+    <div class="card" id="td-habits" data-feat="habits"></div>
   </div>
-  <div class="card tapcard" id="td-budget" data-panel="p-budget" role="button" tabindex="0"></div>
-  <div class="card" id="td-push" style="display:none"></div>
+  <div class="card tapcard" id="td-budget" data-feat="budget" data-panel="p-budget" role="button" tabindex="0"></div>
+  <div class="card" id="td-push" style="display:none" data-feat="phone"></div>
   <div class="card ledger" id="ledger"></div>
 </section>
 
 <!-- MONEY: one picture, then one row per question -->
 <section class="tab" id="tab-money">
-  <div class="card" id="ra-money"><div class="seg seg3" id="ra-mseg"><button data-v="month" class="on">Budget</button><button data-v="bills">Bills</button><button data-v="debts">Debt plan</button></div><div style="height:16px"></div><div id="ra-mbody"></div></div>
+  <div class="card" id="ra-money"><div class="seg seg3" id="ra-mseg"><button data-v="month" class="on" data-feat="budget">Budget</button><button data-v="bills">Bills</button><button data-v="debts" data-feat="debt">Debt plan</button></div><div style="height:16px"></div><div id="ra-mbody"></div></div>
   <div class="grid2">
     <div class="card"><h3>Where the money goes
       <select id="ov-period"><option value="last3">Last 3 full months</option><option value="all">All months</option></select></h3>
       <div class="tmap" id="tmap"></div><p class="tm-note" id="tmap-note"></p></div>
     <div class="card rows">
-      <button class="nrow" data-row="budget" data-panel="p-budget"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 10h16M8 14h3"/></svg></span><span class="nr-mid"><span class="nr-t">Budget</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="nrow" data-row="budget" data-feat="budget" data-panel="p-budget"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 10h16M8 14h3"/></svg></span><span class="nr-mid"><span class="nr-t">Budget</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="nrow" data-row="networth"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 20h14"/><path d="M6 8h12"/><path d="m6 8-3 6h6zM18 8l-3 6h6z"/></svg></span><span class="nr-mid"><span class="nr-t">Net worth</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="nrow" data-row="week" data-panel="p-week"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="nr-mid"><span class="nr-t">This week</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="nrow" data-row="month" data-panel="p-month"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><span class="nr-mid"><span class="nr-t">This month</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="nrow" data-row="cash" data-panel="p-cash"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><span class="nr-mid"><span class="nr-t">Cash flow</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="nrow" data-row="loans" data-panel="p-loans"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><span class="nr-mid"><span class="nr-t">Loans</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="nrow" data-row="cards" data-panel="p-cards"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nr-mid"><span class="nr-t">Cards</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="nrow" data-row="score" data-panel="p-score"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a7.5 7.5 0 1 1 15 0"/><path d="m12 17 4-5.5"/><circle cx="12" cy="17" r="1"/></svg></span><span class="nr-mid"><span class="nr-t">Credit score</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="nrow" data-row="invest" data-panel="p-invest"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="m5 15 4.5-4.5 3.5 3L19 7"/><path d="M14.5 7H19v4.5"/></svg></span><span class="nr-mid"><span class="nr-t">Investments</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="nrow" data-row="loans" data-feat="debt" data-panel="p-loans"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><span class="nr-mid"><span class="nr-t">Loans</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="nrow" data-row="cards" data-feat="cards" data-panel="p-cards"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nr-mid"><span class="nr-t">Cards</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="nrow" data-row="score" data-feat="investments" data-panel="p-score"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a7.5 7.5 0 1 1 15 0"/><path d="m12 17 4-5.5"/><circle cx="12" cy="17" r="1"/></svg></span><span class="nr-mid"><span class="nr-t">Credit score</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="nrow" data-row="invest" data-feat="investments" data-panel="p-invest"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="m5 15 4.5-4.5 3.5 3L19 7"/><path d="M14.5 7H19v4.5"/></svg></span><span class="nr-mid"><span class="nr-t">Investments</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="nrow" data-row="tx" data-panel="p-tx"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="nr-mid"><span class="nr-t">All transactions</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
   </div>
@@ -792,19 +793,19 @@ body.hide-amounts .amt,body.hide-amounts .p-num,body.hide-amounts .goal .t span:
 <!-- GOALS: the three goals, the game, the checklists -->
 <section class="tab" id="tab-goals">
   <p class="quote">"What gets measured gets achieved."</p>
-  <div class="grid2"><div class="card" id="ra-ef"></div><div class="card" id="ra-chal"></div></div>
-  <div class="card" id="ra-earned"></div>
+  <div class="grid2"><div class="card" id="ra-ef"></div><div class="card" id="ra-chal" data-feat="nudges"></div></div>
+  <div class="card" id="ra-earned" data-feat="habits"></div>
   <div class="grid2">
     <div class="card"><h3>Goals</h3><div id="goals"></div></div>
     <div class="col">
-      <div class="game" id="g-hero"></div>
+      <div class="game" id="g-hero" data-feat="habits"></div>
       <div class="card rows">
-        <button class="nrow" data-row="streaks" data-panel="p-streaks"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg></span><span class="nr-mid"><span class="nr-t">Streaks and badges</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button class="nrow" data-row="plan" data-panel="p-plan"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 3.5h6v3H9zM8.5 13l2.5 2.5 4.5-5"/></svg></span><span class="nr-mid"><span class="nr-t">Plan and pay-off order</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="nrow" data-row="streaks" data-feat="habits" data-panel="p-streaks"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg></span><span class="nr-mid"><span class="nr-t">Streaks and badges</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="nrow" data-row="plan" data-feat="debt" data-panel="p-plan"><span class="nr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 3.5h6v3H9zM8.5 13l2.5 2.5 4.5-5"/></svg></span><span class="nr-mid"><span class="nr-t">Plan and pay-off order</span><span class="nr-s"></span></span><span class="nr-v"></span><svg class="nr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
     </div>
   </div>
-  <div class="card" id="checks"><h3>Checklists <small id="chk-note"></small></h3>
+  <div class="card" id="checks" data-feat="habits"><h3>Checklists <small id="chk-note"></small></h3>
     <div class="seg seg5" id="cad-seg"><button data-cad="0">Today<i></i></button><button data-cad="1">Week<i></i></button><button data-cad="2">Month<i></i></button><button data-cad="3">Later<i></i></button><button data-cad="4">Done<i></i></button></div>
     <div id="a-cads"></div><div id="a-done"></div></div>
 </section>
@@ -855,7 +856,7 @@ body.hide-amounts .amt,body.hide-amounts .p-num,body.hide-amounts .goal .t span:
   <details class="how"><summary>How to read this</summary><ul class="list">
     <li><b>Money in</b> is what reached your bank. Loans and card cash-outs are shown but never count as earned.</li>
     <li><b>Money out</b> is counted where it was spent: bank UPI and cash, and card purchases. Card bill payments are left out (the purchases are already counted), as are one-off loan payoffs.</li>
-    <li><b>Everything else</b> = food, shopping, UPI, coins, fees, trains. Its plan is whatever salary leaves after the fixed lines.</li>
+    <li><b>Everything else</b> = food, shopping, UPI, fees, travel. Its plan is whatever salary leaves after the fixed lines.</li>
     <li>The table runs today's plan on past months, to show where the money really went. Card spends appear only once that card's statement is in, so the current month looks low until then.</li>
     <li>Change the plan in <code>pipeline\tracker.json</code> (<code>monthly_budget</code>).</li>
   </ul></details>
@@ -870,7 +871,7 @@ body.hide-amounts .amt,body.hide-amounts .p-num,body.hide-amounts .goal .t span:
   <div class="card scroll"><h3>Monthly register</h3><table id="t-cf"></table></div>
   <details class="how"><summary>How to read this</summary><ul class="list">
     <li><b>Earned</b> = salary + small real income (refunds, people paying you). Loans, card cash-outs and your own money moving back in are <b>not</b> earnings.</li>
-    <li><b>Spent</b> = everything that left your bank for living and bills: EMIs, rent cash, bills, card bills, UPI spends, coins. Investments and moving money between your own accounts are left out.</li>
+    <li><b>Spent</b> = everything that left your bank for living and bills: EMIs, rent cash, bills, card bills, UPI spends. Investments and moving money between your own accounts are left out.</li>
     <li><b>Surplus / gap</b> = earned minus spent. Red means that month was paid for with loans, card cash-outs or savings, shown in the "filled by" columns.</li>
     <li><b>One-off loan payoffs</b> (like the ₹4.52L Groww Credit in May) are debt being swapped, so they sit in their own column, not in spent.</li>
     <li>Card bills include paying off old card debt, so they run high in months a loan cleared the cards (May, Oct).</li>
@@ -952,6 +953,13 @@ const CFCOLS = /*__CFCOLS__*/[];
 const BUILT = "/*__BUILT__*/";
 const WK = /*__WK__*/[];
 const WKCFG = /*__WKCFG__*/{};
+// Features from the /money setup interview (profile.json). Off = its cards, rows and buttons are hidden.
+const ALLOW = T.weekly_spend_allowance || 2100;   // weekly day-to-day allowance from the profile
+const FEAT = n => !(T.features && T.features[n] && T.features[n].on === false);
+function applyFeatures(){
+  document.querySelectorAll('[data-feat]').forEach(el => el.classList.toggle('feat-off', !FEAT(el.dataset.feat)));
+}
+applyFeatures();
 
 // ---------- helpers ----------
 const inr = v => v==null||isNaN(v) ? '–' : (v<0?'-':'') + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
@@ -971,7 +979,7 @@ const GROUPS = {
   'Loan EMIs':['Loan EMI / repayment'],
   'Rent':['Rent'],
   'Household cash':['Cash (household)'],
-  'Coins':[PAUSE_CAT],
+  [PAUSE_CAT]:[PAUSE_CAT],
   'Card cash-out':['Card cash-out (CRED / wallet)'],
   'Investing':['Investing'],
   'Bills, subs, insurance':['Bills & utilities','Subscriptions & digital','Insurance','Mandates (other)','Fees / charges / interest'],
@@ -1034,7 +1042,7 @@ try{const t=localStorage.getItem('pf-tab'); if(t) showTab(t);}catch(e){}
 document.getElementById('foot').textContent = 'Local file only. Refresh: double-click pipeline\\refresh-dashboard.bat (or unlock-and-run.bat after adding statements). Edit goals and to-dos in pipeline\\tracker.json.';
 
 // ---------- plan & rule tracking ----------
-const planStart=T.plan.start, planEnd=T.plan.end;
+const planStart=T.plan.start, planEnd=T.plan.end || new Date(new Date(planStart+'T00:00:00').getTime()+59*864e5).toISOString().slice(0,10);   // no end set: 60 days from the start
 const planDays = Math.round((new Date(planEnd)-new Date(planStart))/864e5)+1;
 const planDay = Math.min(planDays, Math.max(0, Math.round((today-new Date(planStart))/864e5)+1));
 const sincePlan = TX.filter(t=>t.date>=planStart && t.kind==='debit');
@@ -1049,7 +1057,7 @@ function renderOverall(){
   const avgSal = salFull.length? sum(salFull)/salFull.length : 0;
   const typOut = median(outFull);
   const borrowed = sum(borrowM);
-  const knownDebt = sum(T.loans.map(l=>l.owed||0)) + sum(T.cards.filter(c=>!/Axis/.test(c.name)).map(c=>c.owed||0));
+  const knownDebt = sum(T.loans.map(l=>l.owed||0)) + sum(T.cards.map(c=>c.owed||0));
   const unknown = T.loans.filter(l=>l.owed==null && l.amount).length;
   const drawWhere = () => {
     const per = document.getElementById('ov-period').value;
@@ -1066,27 +1074,28 @@ function renderOverall(){
   drawCardMix();
 
   // goals
-  const hdfc = T.loans[0];
-  const limit = sum(T.cards.map(c=>c.limit)), owedC = sum(T.cards.map(c=>c.owed||0));
-  const util = owedC/limit*100;
+  const fr = (a,b) => b ? a/b : 0;                     // a new user may have no loans, cards or targets yet
+  const payLoan = T.loans.find(l=>l.emis_total);
+  const limit = sum(T.cards.map(c=>c.limit||0)), owedC = sum(T.cards.map(c=>c.owed||0));
+  const util = fr(owedC,limit)*100;
   const OB = T.objectives || {};
   const owedNow = sum(T.loans.map(l=>l.owed||0)), debt0 = OB.debt_at_start || owedNow;
-  const fam = OB.family_fund || {per_year:25000, saved:0, year:''};
+  const fam = OB.family_fund || {per_year:0, saved:0, year:''};
   const goals = [
-    [`Debt-free by ${OB.debt_free_by||'2030'}`, Math.max(0,(debt0-owedNow)/debt0), `${inr(Math.max(0,debt0-owedNow))} of ${inr(debt0)} cleared`],
-    [`Family functions fund ${fam.year}`, fam.saved/fam.per_year, `${inr(fam.saved)} of ${inr(fam.per_year)}`],
+    [`Debt-free${OB.debt_free_by?' by '+OB.debt_free_by:''}`, debt0?Math.max(0,(debt0-owedNow)/debt0):1, debt0?`${inr(Math.max(0,debt0-owedNow))} of ${inr(debt0)} cleared`:'no loans on record'],
+    fam.per_year ? [`Family functions fund ${fam.year}`, fr(fam.saved,fam.per_year), `${inr(fam.saved)} of ${inr(fam.per_year)}`] : null,   // only when set
     ['60-day no-new-credit plan', planDay/planDays, `day ${planDay} of ${planDays}`],
-    ['Emergency fund', T.emergency_fund.saved/T.emergency_fund.target, `${inr(T.emergency_fund.saved)} of ${inr(T.emergency_fund.target)}`],
-    ['Coins: ₹0 during plan', coinsSince===0?1:0, coinsSince===0?'on track':`${inr(coinsSince)} spent`, coinsSince>0],
+    ['Emergency fund', fr(T.emergency_fund.saved,T.emergency_fund.target), T.emergency_fund.target?`${inr(T.emergency_fund.saved)} of ${inr(T.emergency_fund.target)}`:'no target set'],
+    [`${PAUSE_CAT}: ₹0 during plan`, coinsSince===0?1:0, coinsSince===0?'on track':`${inr(coinsSince)} spent`, coinsSince>0],
     ['No card cash-outs', cashoutSince===0?1:0, cashoutSince===0?'on track':`${inr(cashoutSince)} cashed out`, cashoutSince>0],
     ['Card use under 30% of limit', util<=30?1:Math.max(0,1-(util-30)/70), `${util.toFixed(1)}% used`, util>30],
-    ['HDFC top-up paid off', hdfc.emis_paid/hdfc.emis_total, `${hdfc.emis_paid} of ${hdfc.emis_total} EMIs`],
+    [payLoan?`${esc(payLoan.name)} paid off`:'Loan paid off', payLoan?fr(payLoan.emis_paid||0,payLoan.emis_total):1, payLoan?`${payLoan.emis_paid||0} of ${payLoan.emis_total} EMIs`:'no loan with an EMI count'],
   ];
   document.getElementById('plan-label').textContent = `${T.plan.start} to ${T.plan.end}`;
   const goalRow = ([t,p,n,bad],i)=>`<div class="goal" data-g="${i}" role="button" tabindex="0"><div class="t"><span>${t}</span><span class="${bad?'bad':''}">${n}</span></div><div class="bar"><i style="width:${Math.round(Math.min(1,p)*100)}%;background:${bad?css('--bad'):p>=1?css('--good'):css('--accent')}"></i></div></div>`;
   window.__goals = goals; const BIG = [0,1,3];   // the three big goals; the rest are checks of the 60-day plan
-  document.getElementById('goals').innerHTML = goals.map(goalRow).filter((_,i)=>BIG.includes(i)).join('');
-  document.getElementById('plan-goals').innerHTML = goals.map(goalRow).filter((_,i)=>!BIG.includes(i)).join('');
+  document.getElementById('goals').innerHTML = goals.map((g,i)=>g?goalRow(g,i):'').filter((_,i)=>BIG.includes(i)).join('');
+  document.getElementById('plan-goals').innerHTML = goals.map((g,i)=>g?goalRow(g,i):'').filter((_,i)=>!BIG.includes(i)).join('');
 
   // loans table
   document.getElementById('t-loans').innerHTML = '<thead><tr><th>Loan</th><th class="num">Owed</th><th>Rate</th><th class="num">EMI</th><th>Ends</th></tr></thead><tbody>'+
@@ -1107,7 +1116,6 @@ function renderMonth(){
   const m = mSel.value, i = months.indexOf(m);
   const rows = bank.filter(t=>t.month===m);
   const sal = salaryM[i], out = outM[i], bor = borrowM[i];
-  const coins = sum(TX.filter(t=>t.month===m&&t.kind==='debit'&&t.category===PAUSE_CAT).map(t=>t.amount));
   const cash = sum(TX.filter(t=>t.month===m&&t.kind==='debit'&&t.category==='Card cash-out (CRED / wallet)').map(t=>t.amount));
   const prev = months.slice(Math.max(0,i-3),i);
   const prevOut = prev.length? sum(prev.map(p=>outM[months.indexOf(p)]))/prev.length : null;
@@ -1141,7 +1149,7 @@ function renderMonth(){
   // budget
   const allTx = TX.filter(t=>t.month===m && t.kind==='debit');
   const brows = T.budget.map(b=>{
-    const src = b.categories.includes('Card cash-out (CRED / wallet)')||b.categories.includes(PAUSE_CAT) ? allTx : allTx.filter(t=>t.source==='HDFC-Savings');
+    const src = b.categories.includes('Card cash-out (CRED / wallet)')||b.categories.includes(PAUSE_CAT) ? allTx : allTx.filter(t=>t.source===(T.main_bank||'HDFC-Savings'));
     return {...b, actual: sum(src.filter(t=>b.categories.includes(t.category)).map(t=>t.amount))};
   });
   const tb = sum(brows.map(b=>b.amount)), ta = sum(brows.map(b=>b.actual));
@@ -1367,7 +1375,7 @@ function renderGame(){
   const loanDays = daysClean(t=>t.kind==='credit'&&(t.category==='Income: borrowing'||t.category==='Income: card cash-out'));
   const monthsAllM = Object.values(Object.keys(ticks).filter(k=>k.startsWith('r:m-')&&ticks[k]).reduce((o,k)=>{const p=k.split(':')[2];(o[p]=o[p]||new Set()).add(k.split(':')[1]);return o;},{})).filter(s=>(R.monthly||[]).every(r=>s.has(r.id))).length;
   const fullDays = pastDays.filter(d=>dayRes(d).st==='full').length + (todayR.st==='full'?1:0);
-  const allow = T.weekly_spend_allowance||1600, ef = T.emergency_fund?.saved||0;
+  const allow = ALLOW, ef = T.emergency_fund?.saved||0;
   const notesN = Object.values(notesO).filter(n=>!n.del).length, tagsN = Object.keys(catO).length;
   const tasksN = T.actions.filter(a=>statusOf(a)==='done').length;
   const BSg = T.budget_sim, budOk = BSg ? BSg.months.filter(m=>m.month>=start.slice(0,7) && m.month<curMonth && m.else_actual<=m.else_plan).length : 0;
@@ -1404,11 +1412,12 @@ function renderGame(){
     ['📈','Quarter','12 weeks under budget', goodWeeks.length, 12, 'weeks', 'A quarter under budget changes the whole year.'],
     ['🏦','Half year','26 weeks under budget', goodWeeks.length, 26, 'weeks', 'Half a year of weeks under the line.'],
   ]);
-  add('Coin pause', [
-    ['🪙','Coin pause','No coin buying for 14 days', coinDays, 14, 'days', 'Coins are the easiest spend to pause while debt is high.'],
-    ['🔒','Locked cabinet','No coin buying for 30 days', coinDays, 30, 'days', 'A month without new coins.'],
-    ['🧊','Cool collector','No coin buying for 60 days', coinDays, 60, 'days', 'Two months: the urge has faded.'],
-    ['🗝️','Collection closed','No coin buying for 90 days', coinDays, 90, 'days', 'Three months. The collection is complete.'],
+  const PZ = PAUSE_CAT.toLowerCase();
+  if(FEAT('nudges')) add(`${PAUSE_CAT} pause`, [
+    ['⏸️','Paused',`No ${PZ} for 14 days`, coinDays, 14, 'days', `${PAUSE_CAT} is the spend you chose to pause.`],
+    ['🔒','Locked away',`No ${PZ} for 30 days`, coinDays, 30, 'days', 'A whole month without it.'],
+    ['🧊','Cooled off',`No ${PZ} for 60 days`, coinDays, 60, 'days', 'Two months: the urge has faded.'],
+    ['🗝️','Done with it',`No ${PZ} for 90 days`, coinDays, 90, 'days', 'Three months. The habit is broken.'],
   ]);
   add('Clean cards · no cash-outs', [
     ['💳','Clean cards','No card cash-out for 30 days', cashDays, 30, 'days', 'Card-to-cash costs 2–3.5% every time and hides the real gap.'],
@@ -1425,11 +1434,12 @@ function renderGame(){
     ['📚','Three in a row','All monthly habits in 3 months', monthsAllM, 3, 'months', 'A quarter of clean months.'],
     ['🏛️','Six months','All monthly habits in 6 months', monthsAllM, 6, 'months', 'Half a year of clean months.'],
   ]);
-  add('Safety net', [
-    ['🌂','Safety net','Emergency fund reaches ₹10,000', ef, 10000, '₹', 'A buffer means a surprise bill never goes on a card again.'],
-    ['☂️','Umbrella','Emergency fund reaches ₹25,000', ef, 25000, '₹', 'A month of small shocks covered.'],
-    ['🏠','Roof','Emergency fund reaches ₹50,000', ef, 50000, '₹', 'Most emergencies fit inside this.'],
-    ['🏔️','Full fund','Emergency fund reaches ₹75,000', ef, 75000, '₹', 'The goal. No more borrowing for surprises.'],
+  const EFT = (T.emergency_fund||{}).target||0, efAt = x => Math.max(1000, Math.round(EFT*x/1000)*1000);   // steps of the user's own target
+  if(EFT) add('Safety net', [
+    ['🌂','Safety net',`Emergency fund reaches ${inr(efAt(.1))}`, ef, efAt(.1), '₹', 'A buffer means a surprise bill never goes on a card again.'],
+    ['☂️','Umbrella',`Emergency fund reaches ${inr(efAt(.25))}`, ef, efAt(.25), '₹', 'A month of small shocks covered.'],
+    ['🏠','Roof',`Emergency fund reaches ${inr(efAt(.5))}`, ef, efAt(.5), '₹', 'Most emergencies fit inside this.'],
+    ['🏔️','Full fund',`Emergency fund reaches ${inr(EFT)}`, ef, EFT, '₹', 'The goal. No more borrowing for surprises.'],
   ]);
   add('Levels', [
     ['🥉','Habit Builder','Reach level 3', li+1, 3, 'level', 'Points come from habits, check-ins, tasks and good weeks.'],
@@ -1757,7 +1767,7 @@ function raNeeds(R){
   const loanRefs=(T.loans||[]).map(l=>String(l.ref||'')).filter(Boolean);   // known loans are already tagged right
   const bor=recentIn.filter(t=>['Income: borrowing','Income: card cash-out'].includes(t.category) && !tagged(t) && !loanRefs.some(r=>t.description.includes(r)));
   if(bor.length) items.push({i:'🟥', t:`${raA(sum(bor.map(t=>t.amount)))} shown as Borrowed`, s:'It stays red in the budget until you tag it (e.g. friend paid back).', go:()=>raTxSheet('Shown as Borrowed', bor)});
-  (T.cards||[]).filter(c=>raOwed(c)>0).sort((a,b)=>(stDays(a)??99)-(stDays(b)??99)).forEach(c=>{ const d=stDays(c);
+  (FEAT('cards')?(T.cards||[]):[]).filter(c=>raOwed(c)>0).sort((a,b)=>(stDays(a)??99)-(stDays(b)??99)).forEach(c=>{ const d=stDays(c);
       items.push({i:d!=null&&d<=3?'⏰':'💳', t:`${esc(c.name.split(' ')[0])} card: ${raA(c.owed)} ${c.stmt?stDueTxt(c):'to pay'}`, s:`Pay the full amount${c.stmt&&c.stmt.min?` (minimum ${inr(c.stmt.min)})`:''}. Already paid? Tap to mark it.`, go:()=>raCardSheet(c)}); });
   const LG=T.ledger;                                  // ledger: money that moved between two real balances with no record
   if(LG){ (LG.open_gaps||[]).forEach(p=>{ const asked=ticks['ledgerasked:'+p.ref];
@@ -1843,7 +1853,7 @@ function raMonthView(R){
   const cur=C.current;
   let h=`<div class="seg seg3" id="ra-subseg">${[['week','Week'],['month','Budget'],['history','History']].map(([v,t])=>`<button data-sub="${v}" class="${raS.sub===v?'on':''}">${t}</button>`).join('')}</div><div style="height:14px"></div>`;
   if(raS.sub==='week'){
-    const w=WK.find(x=>x.week===thisMon), allow=R.weekly_allowance||1600, spent=w?w.daily:0;
+    const w=WK.find(x=>x.week===thisMon), allow=R.weekly_allowance||ALLOW, spent=w?w.daily:0;
     const days=R.week.from===thisMon ? R.week.days : [0,0,0,0,0,0,0], mx=Math.max(1,...days, allow/7);
     h+=`<div class="ra-lab">This week, Mon–Sun · day-to-day spending</div>
       <div class="ra-big ${spent>allow?'bad':''}">${raA(spent)} <small>of ${raA(allow)}</small></div>
@@ -1920,6 +1930,8 @@ function raDebtView(R){
 
 function raMoney(R){
   const el=document.getElementById('ra-mbody'); if(!el) return;
+  const segs=[...document.querySelectorAll('#ra-mseg button:not(.feat-off)')];   // a switched-off view is never shown
+  if(segs.length && !segs.some(b=>b.dataset.v===raS.view)) raS.view=segs[0].dataset.v;
   document.querySelectorAll('#ra-mseg button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===raS.view); b.onclick=()=>{ raS.view=b.dataset.v; raSave(); raMoney(R); }; });
   el.innerHTML = raS.view==='bills' ? raBillsView(R) : raS.view==='debts' ? raDebtView(R) : raMonthView(R);
   el.querySelectorAll('#ra-subseg button').forEach(b=>b.onclick=()=>{ raS.sub=b.dataset.sub; raSave(); raMoney(R); });
@@ -1936,10 +1948,10 @@ function raGoals(R){
       <div class="ra-sub">of fixed costs · goal ${G.ef_goal_months} months</div><div class="ra-bar"><i style="width:${pct}%"></i></div>
       <div class="ra-sub">${raA(G.ef_saved)} saved, counting investments · fixed costs are ${raA(G.fixed_month)} a month</div>`; }
   if(ch){ const n=G.coins_days==null?14:Math.min(14, G.coins_days+Math.max(0,-raDays(R.today))), done=n>=14;
-    ch.innerHTML=`<h3>This month's challenge</h3><div class="ra-big">14 days, no coins</div>
-      <div class="ra-sub">${done?'✅ Done. 14 days without a coin buy.':`day ${n} of 14 · about ${raA(G.coins_per_day*n)} not spent so far`}</div>
+    ch.innerHTML=`<h3>This month's challenge</h3><div class="ra-big">14 days, no ${esc(PAUSE_CAT.toLowerCase())}</div>
+      <div class="ra-sub">${done?`✅ Done. 14 days without ${esc(PAUSE_CAT.toLowerCase())}.`:`day ${n} of 14 · about ${raA(G.coins_per_day*n)} not spent so far`}</div>
       <div class="ra-bar"><i style="width:${n/14*100}%"></i></div>
-      <div class="ra-sub">${G.coins_last?`Last coin buy ${raD(G.coins_last)}. A new one starts the count again.`:'No coin buys found.'}</div>`; }
+      <div class="ra-sub">${G.coins_last?`Last ${esc(PAUSE_CAT.toLowerCase())} spend ${raD(G.coins_last)}. A new one starts the count again.`:'None found yet.'}</div>`; }
   if(ea){ const B=window.__badges||[], on=B.filter(b=>b.on);
     ea.innerHTML=`<h3>Earned · ${on.length}</h3><div class="ra-earned">${on.map(b=>`<span>${b.e} ${esc(b.n)}</span>`).join('')}
       <span class="ra-more" data-panel="p-streaks">+${B.length-on.length} more to earn</span></div>`; }
@@ -2005,7 +2017,7 @@ function yesterdayData(){
   const rows = TX.filter(t=>t.date===y).map(t=>({...t, b:wBucket(t)}));
   const dd = sum(rows.filter(t=>t.b==='daily').map(t=>t.amount)), fixed = sum(rows.filter(t=>t.b==='fixed').map(t=>t.amount));
   const inn = sum(rows.filter(t=>t.b==='in').map(t=>t.amount));
-  const lim = Math.round((T.weekly_spend_allowance||1600)/70)*10;
+  const lim = Math.round((ALLOW)/70)*10;
   const SHORT={'d-spend':`Spent under ${inr(lim)}`,'d-card':'Only HSBC or UPI, no CRED/wallet/loan apps','d-cash':'Cash spends written down'};
   const hab = daily.map(r=>({t:SHORT[r.id]||r.task.slice(0,48), v:ticks[`r:${r.id}:${y}`]}));
   const xp = hab.reduce((a,h)=>a+(h.v==='auto'?5:h.v?10:0),0);
@@ -2018,14 +2030,14 @@ function yesterdayHTML(full){
   const done = d.hab.filter(h=>h.v).length, over = d.dd>d.lim;
   const allDone = done===d.hab.length && d.hab.length;
   const verdict = d.breaks.length ? ['bad','Rule broken'] : over ? ['warn','Over the daily limit']
-    : !d.started ? ['', 'Habits start today'] : allDone ? ['good','🔥 Perfect day'] : done ? ['warn',`${d.hab.length-done} habit${d.hab.length-done>1?'s':''} missed`] : ['bad','Habits not ticked'];
+    : !FEAT('habits') ? ['good','Within the limit'] : !d.started ? ['', 'Habits start today'] : allDone ? ['good','🔥 Perfect day'] : done ? ['warn',`${d.hab.length-done} habit${d.hab.length-done>1?'s':''} missed`] : ['bad','Habits not ticked'];
   const spends = d.rows.filter(t=>t.b==='daily'||t.b==='fixed').sort((a,b)=>b.amount-a.amount).slice(0, full?8:3);
   return `<div class="yd-head"><div><div class="yd-l">Yesterday</div><div class="yd-d">${label}</div></div><span class="pill ${verdict[0]}" style="font-size:13.5px">${verdict[1]}</span></div>
     <div class="yd-grid">
       <div><div class="yd-k">Day-to-day</div><div class="yd-v ${over?'bad':'good'}">${inr(d.dd)}</div><div class="yd-n">limit ${inr(d.lim)}</div></div>
-      <div><div class="yd-k">Habits</div><div class="yd-v ${!d.started?'':allDone?'good':'warn'}">${d.started?done+'/'+d.hab.length:'–'}</div><div class="yd-n">${d.started?'+'+d.xp+' XP':'start today'}</div></div>
+      ${FEAT('habits')?'':'<!--'}<div><div class="yd-k">Habits</div><div class="yd-v ${!d.started?'':allDone?'good':'warn'}">${d.started?done+'/'+d.hab.length:'–'}</div><div class="yd-n">${d.started?'+'+d.xp+' XP':'start today'}</div></div>${FEAT('habits')?'':'-->'}
       <div><div class="yd-k">Fixed paid</div><div class="yd-v">${inr(d.fixed)}</div><div class="yd-n">EMI, rent, bills</div></div>
-      <div><div class="yd-k">This week</div><div class="yd-v ${d.wk&&d.wk.daily>d.wk.allowance?'bad':''}">${d.wk?short(d.wk.daily):'₹0'}</div><div class="yd-n">of ${short(T.weekly_spend_allowance||1600)}</div></div>
+      <div><div class="yd-k">This week</div><div class="yd-v ${d.wk&&d.wk.daily>d.wk.allowance?'bad':''}">${d.wk?short(d.wk.daily):'₹0'}</div><div class="yd-n">of ${short(ALLOW)}</div></div>
     </div>
     ${d.breaks.length?`<p class="yd-warn">⚠ ${d.breaks.map(t=>esc(t.category)+' '+inr(t.amount)).join(', ')}</p>`:''}
     ${spends.length?`<ul class="yd-list">${spends.map(t=>`<li><span>${esc(t.description.replace(/^UPI-/,'').replace(/ \[alert\]$/,'').split('-')[0].slice(0,32))}</span><b>${inr(t.amount)}</b></li>`).join('')}</ul>`
@@ -2067,18 +2079,18 @@ function renderHero(){
   if(heroP==='7D'){                       // rolling: the last 7 days ending today
     for(let i=6;i>=0;i--){ const d=addD(todayS,-i); labels.push(new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})); vals.push(sumOn(t=>t.date===d)); }
     total=sum(vals); usual=avgDaily; label='Last 7 days · day-to-day';
-    sub=`allowance ${inr(T.weekly_spend_allowance||1600)} · ${new Date(addD(todayS,-6)+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})} – today`;
+    sub=`allowance ${inr(ALLOW)} · ${new Date(addD(todayS,-6)+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})} – today`;
   } else if(heroP==='W'){ const m=monOf(todayS);
     for(let i=0;i<7;i++){ const d=addD(m,i); labels.push(new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short'})); vals.push(d>todayS?null:sumOn(t=>t.date===d)); }
-    total=sum(vals.filter(v=>v!=null)); usual=avgDaily; label='This week · day-to-day'; sub=`allowance ${inr(T.weekly_spend_allowance||1600)}`;
+    total=sum(vals.filter(v=>v!=null)); usual=avgDaily; label='This week · day-to-day'; sub=`allowance ${inr(ALLOW)}`;
   } else if(heroP==='M'){ const m=todayS.slice(0,7), n=today.getDate();   // only the days completed so far, so the chart fills the width
     for(let i=1;i<=n;i++){ const d=`${m}-${String(i).padStart(2,'0')}`; labels.push(String(i)); vals.push(d>todayS?null:sumOn(t=>t.date===d)); }
     total=sum(vals.filter(v=>v!=null));
     const pm=[1,2,3].map(k=>{const x=new Date(today.getFullYear(),today.getMonth()-k,1); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`;});
     usual=sum(pm.map(p=>sumOn(t=>t.month===p)))/3; label='This month · day-to-day';
-    sub=`budget ${inr(sum(T.budget.filter(b=>b.item.startsWith('Food')).map(b=>b.amount))||7000)}`;
+    sub=`budget ${inr(sum(T.budget.filter(b=>b.item.startsWith('Food')).map(b=>b.amount))||ALLOW*30/7)}`;
   } else if(heroP==='3M'){ const w=WK.slice(-13); labels=w.map(x=>x.label.split(' - ')[0]); vals=w.map(x=>x.daily);
-    total=sum(vals)/Math.max(1,vals.length); usual=avgDaily; label='Last 13 weeks · avg per week'; sub=`allowance ${inr(T.weekly_spend_allowance||1600)} a week`;
+    total=sum(vals)/Math.max(1,vals.length); usual=avgDaily; label='Last 13 weeks · avg per week'; sub=`allowance ${inr(ALLOW)} a week`;
   } else { labels=months.map(mLabel); vals=months.map(m=>sumOn(t=>t.month===m));
     const full=months.filter(m=>fullMonths.includes(m)); total=sum(full.map(m=>sumOn(t=>t.month===m)))/Math.max(1,full.length);
     usual=null; label='Since April · avg per month'; sub=`${months.length} months of data`; }
@@ -2185,7 +2197,7 @@ function renderIsland(){
   const upto = new Date(lastTxDate+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
   const y = (typeof yesterdayData==='function') ? yesterdayData() : null;
   const todaySpend = sum(TX.filter(t=>t.date===isoD(today) && wBucket(t)==='daily').map(t=>t.amount));
-  const lim = Math.round((T.weekly_spend_allowance||1600)/70)*10;
+  const lim = Math.round((ALLOW)/70)*10;
   const masked = document.body.classList.contains('hide-amounts');
   document.getElementById('enc-x').innerHTML = `
     <div class="ex-top"><span class="ex-lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
@@ -2226,7 +2238,7 @@ document.querySelectorAll('#mcat-seg button').forEach(b=>b.onclick=()=>{ mcatN=+
 const SHORT_TAG = {'Card bill payments':'Card bills','Rent':'Rent','Cash (household)':'Cash','Loan EMI / repayment':'Loan EMIs',
   'Food delivery & groceries':'Groceries','Eating out & snacks':'Eating out','Travel / commute':'Travel','Subscriptions & digital':'Subscriptions',
   'Bills & utilities':'Bills','Fees / charges / interest':'Fees','Card cash-out (CRED / wallet)':'Cash-out','UPI to people/shops':'UPI people',
-  'Small UPI (≤₹200)':'Small UPI',PAUSE_CAT:'Coins','Mandates (other)':'Mandates','Personal care':'Grooming','Gifts & family':'Family',
+  'Small UPI (≤₹200)':'Small UPI',[PAUSE_CAT]:PAUSE_CAT,'Mandates (other)':'Mandates','Personal care':'Grooming','Gifts & family':'Family',
   'Self transfers':'Own a/c','Investing':'Investing','Insurance':'Insurance','Shopping':'Shopping','Health':'Health','Other':'Other'};
 const tagShort = c => SHORT_TAG[c] || (c.length>12 ? c.slice(0,11)+'…' : c);
 const TAG_COLOR = {}; let tagColorN = 0;
@@ -2360,7 +2372,7 @@ function renderBudget(){
       if(L.borrowed) return `<tr><td>${esc(L.name)}<br><small style="color:var(--muted)">${esc(L.note||'')}</small></td><td class="num">${A(x.plan)}</td><td class="num">${A(x.actual)}</td><td><span class="pill ${x.actual>0?'bad':'good'}">${x.actual>0?'Borrowed':'None'}</span></td></tr>`;
       return row(L.name,L.note,x.plan,x.actual,false);}).join('')+
     head('Fixed')+r.fixed.map((x,i)=>row(BS.fixed[i].name+(BS.fixed[i].found?' (found in statements)':''),BS.fixed[i].note,x.plan,x.actual,true)).join('')+
-    head('Everything else')+row('Food, shopping, UPI, coins, fees', r.else_top.slice(0,4).map(([k,v])=>`${k} ${inr(v)}`).join(' · '), r.else_plan, r.else_actual, true, true)+
+    head('Everything else')+row('Food, shopping, UPI, fees', r.else_top.slice(0,4).map(([k,v])=>`${k} ${inr(v)}`).join(' · '), r.else_plan, r.else_actual, true, true)+
     `<tr><td><b>Left over</b></td><td class="num"><b>${A(r.earned_plan-r.fixed_plan-r.else_plan)}</b></td><td class="num"><b class="${r.left<0?'bad':'good'}">${A(r.left)}</b></td><td></td></tr></tbody>`;
 
   const CL=(T.cash_log||[]).filter(c=>String(c.date).slice(0,7)===r.month), clS=sum(CL.map(c=>+c.amount||0));
@@ -2393,8 +2405,9 @@ function renderBudget(){
     if(need>0) tips.push(`To save ${A(BS.save_target)} a month, everything else has to come down by about <b>${A(need)}</b> a month, or a fixed line has to shrink.`);
     const lm=full.filter(m=>m.income.some((x,i)=>BS.income[i].borrowed&&x.actual>0)).length;
     if(lm) tips.push(`In ${lm} of ${full.length} full months, borrowed money came in. That is the gap being filled with debt.`);
-    const ax=BS.fixed.findIndex(L=>L.name==='Loan EMIs');
-    if(ax>=0) tips.push(`From December the Axis EMI ends, which frees ${A(3340)} a month. Decide now where it goes: savings or paying a loan faster.`);
+    const nowM=new Date().toISOString().slice(0,7);   // the next loan to end frees its EMI: say so before it happens
+    const ending=(T.loans||[]).filter(l=>l.ends&&l.emi&&l.ends.slice(0,7)>=nowM).sort((a,b)=>a.ends<b.ends?-1:1)[0];
+    if(ending) tips.push(`After ${new Date(ending.ends.slice(0,7)+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})} the ${esc(ending.name)} EMI ends, which frees ${A(ending.emi)} a month. Decide now where it goes: savings or paying a loan faster.`);
   }
   document.getElementById('b-advice').innerHTML=tips.map(t=>`<li>${t}</li>`).join('') || '<li>Not enough full months yet.</li>';
 }
@@ -2566,7 +2579,7 @@ function goalSheet(i){
     {e:'🎉', why:`Money kept aside for family functions${fam.per_year?': '+inr(fam.per_year)+' a year, about '+inr(fam.per_year/12)+' a month':''}.`},
     {e:'📆', why:`No new credit from ${dNice(T.plan.start)} to ${dNice(T.plan.end)}. The bar fills one day at a time.`},
     {e:'🛡️', why:`A buffer${ef.target?' of '+inr(ef.target):''}, so a surprise bill never has to go on a card.`+(ef.investments?` It counts your investments (${inr(ef.investments)}, CDSL statement as on ${dNice(ef.investments_as_of)})`+(ef.cash_saved?` plus ${inr(ef.cash_saved)} cash set aside.`:'.'):''), panel:ef.investments?'p-invest':null, go:'See the investments'},
-    {e:'🪙', why:'No coin buying while the plan runs. Any coin spend since the plan started shows here.'},
+    {e:'⏸️', why:`No ${esc(PAUSE_CAT.toLowerCase())} while the plan runs. Any of it since the plan started shows here.`},
     {e:'💳', why:'Turning card limit into cash (CRED, wallets) costs a fee every time. Any cash-out since the plan started shows here.'},
     {e:'📉', why:'What is owed on all cards as a share of the total limit. The target is to stay under 30%.', panel:'p-cards', go:'See the cards'},
     {e:'🏦', why:`EMIs paid on ${esc((T.loans[0]||{}).name||'the first loan')}.`, panel:'p-loans', go:'See the loans'},
@@ -2766,7 +2779,7 @@ function netWorth(){
   const cardLoans = T.loans.filter(l=>/card/i.test(l.name||'')).map(l=>l.owed||0);   // a card EMI already listed as a loan
   const cards = sum(T.cards.map(c=>{ const o=c.owed||0, k=cardLoans.indexOf(o); if(o && k>=0){ cardLoans.splice(k,1); return 0; } return o; }));
   const A = (T.assets||{}).items || [], things = sum(A.map(x=>x.value||0));   // things he owns (value set by the user)
-  const O = (T.assets||{}).owed || [], other = sum(O.map(x=>x.amount||0));   // money owed outside loans/cards (coins)
+  const O = (T.assets||{}).owed || [], other = sum(O.map(x=>x.amount||0));   // money owed outside loans and cards
   const own = inv + cash + things, owe = loans + cards + other;
   return {inv, asOf: H ? H.as_of : null, cash, things, A, O, loans, cards, own, owe, net: own - owe};
 }
@@ -2796,7 +2809,7 @@ function renderShell(){
     const setRow = (id, v, s, cls, money) => document.querySelectorAll(`.nrow[data-row="${id}"]`).forEach(r=>{
       const ve=r.querySelector('.nr-v'); ve.innerHTML=v; ve.className='nr-v '+(money?'amt ':'')+(cls||''); r.querySelector('.nr-s').innerHTML=s; });
     // this week
-    const w=WK.find(x=>x.week===thisMon), allow=T.weekly_spend_allowance||1600, spent=w?w.daily:0, left=allow-spent;
+    const w=WK.find(x=>x.week===thisMon), allow=ALLOW, spent=w?w.daily:0, left=allow-spent;
     setRow('week', short(spent), left>=0 ? `${amt(short(left))} left of ${amt(short(allow))}` : `${amt(short(-left))} over the ${amt(short(allow))} allowance`, left<0?'bad':spent>allow*.75?'warn':'good', true);
     // this month
     const cm = months.includes(curMonth) ? curMonth : months[months.length-1], mi=months.indexOf(cm);
