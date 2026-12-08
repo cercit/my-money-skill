@@ -176,182 +176,40 @@ def unlock_all(interactive=True):
           + (f" Still locked: {', '.join(left)}" if left else ""))
 
 
-# ---------- 2. parsers ----------
-def tx(date, desc, amount, source, kind="debit"):
-    # ISO dates (2026-09-12) must not be read day-first, or 12 Sep becomes 9 Dec
-    iso = isinstance(date, str) and re.match(r"^\d{4}-\d{2}-\d{2}", date.strip())
-    return dict(date=pd.to_datetime(date, format="ISO8601" if iso else None, dayfirst=not iso, errors="coerce"),
-                description=str(desc).strip(), amount=float(amount), source=source, kind=kind)
+# ---------- 2. read statements (readers/: one file per bank format, csv_map for every other bank) ----------
+from readers import read, reader_for
+from readers.common import tx
 
-def parse_hdfc_xls(p: Path):
-    raw = pd.read_excel(p, header=None)
-    rows = []
-    for _, r in raw.iterrows():
-        d = str(r[0]).strip()
-        if not re.fullmatch(r"\d{2}/\d{2}/\d{2,4}", d):
-            continue
-        wd = pd.to_numeric(r[4], errors="coerce"); dep = pd.to_numeric(r[5], errors="coerce")
-        if pd.notna(wd) and wd > 0: rows.append(tx(d, r[1], wd, "HDFC-Savings"))
-        if pd.notna(dep) and dep > 0: rows.append(tx(d, r[1], dep, "HDFC-Savings", "credit"))
-    return rows
+SKIP_PREFIXES = ("creditreport", "slicesavingsstmt", "payslip_", "cdsl-cas")   # no spending in these: read elsewhere
 
-AMT = r"₹\s?([\d,]+(?:\.\d+)?)"
-def parse_slice_pdf(p: Path):
-    import pdfplumber
-    rows, pending = [], None
-    with pdfplumber.open(p) as pdf:
-        lines = [l for pg in pdf.pages for l in (pg.extract_text() or "").splitlines()]
-    for l in lines:
-        m = re.match(r"^(.+?)\s+" + AMT + r"$", l.strip())
-        if m and not re.match(r"(Spends|Refunds|Interest|Surcharge|Total|Min)", m.group(1)):
-            pending = (m.group(1), float(m.group(2).replace(",", "")))
-            continue
-        d = re.match(r"^(\d{1,2} \w{3} '\d{2})\s*•", l.strip())
-        if d and pending:
-            rows.append(tx(d.group(1).replace("'", "20"), pending[0], pending[1], "Slice-Card"))
-            pending = None
-    return rows
-
-def parse_hsbc_pdf(p: Path):
-    """HSBC card: lines 'DDMON DETAILS AMOUNT [CR]'. An instalment line is followed by
-    '6TH OF 24 INSTALLMENTS PRINCIPAL/INTEREST'. Each EMI appears twice (CR on the loan side,
-    debit on the purchase side), so only the debit counts as money spent; ADJUSTMENT pairs cancel and are dropped."""
-    import pdfplumber
-    months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
-    with pdfplumber.open(p) as pdf:
-        lines = [l.strip() for pg in pdf.pages for l in (pg.extract_text() or "").splitlines()]
-    end = next((m for m in (re.search(r"To \d{2} ([A-Z]{3}) (\d{4})", l) for l in lines) if m), None)
-    if not end:
-        return []
-    end_mon, end_year = months.index(end.group(1)), int(end.group(2))
-    rows = []
-    for i, l in enumerate(lines):
-        m = re.match(r"^(\d{2})([A-Z]{3}) (.+?) ([\d,]+\.\d{2})( CR)?$", l)
-        if not m or m.group(2) not in months:
-            continue
-        desc = m.group(3)
-        if i + 1 < len(lines) and "INSTALLMENTS" in lines[i + 1]:
-            desc += " " + lines[i + 1]
-        if "ADJUSTMENT" in desc or "OUTSTANDING" in desc:
-            continue
-        mon = months.index(m.group(2))
-        year = end_year - (1 if mon > end_mon else 0)
-        kind = "credit" if m.group(5) else "debit"
-        rows.append(tx(f"{m.group(1)} {m.group(2).title()} {year}", desc, m.group(4).replace(",", ""), "HSBC-Card", kind))
-    return rows
-
-def parse_amex_pdf(p: Path):
-    """AMEX card: lines 'October 5 MERCHANT CITY [foreign amt] 20,354.00'; a credit has 'CR' at the
-    end of the next line. Year comes from 'Statement Period From <Mon> <d> to <Mon> <d>, <yyyy>'.
-    Instalment principal + finance charges + GST lines are kept (they are what the bill really charged)."""
-    import pdfplumber
-    months = ["January", "February", "March", "April", "May", "June", "July", "August",
-              "September", "October", "November", "December"]
-    with pdfplumber.open(p) as pdf:
-        lines = [l.strip() for pg in pdf.pages for l in (pg.extract_text() or "").splitlines()]
-    end = next((m for m in (re.search(r"Statement Period From \w+ \d+ to (\w+) \d+, (\d{4})", l) for l in lines) if m), None)
-    if not end or end.group(1) not in months:
-        return []
-    end_mon, end_year = months.index(end.group(1)), int(end.group(2))
-    rows = []
-    for i, l in enumerate(lines):
-        m = re.match(r"^(" + "|".join(months) + r") (\d{1,2}) (.+?) ([\d,]+\.\d{2})$", l)
-        if not m:
-            continue
-        mon = months.index(m.group(1))
-        year = end_year - (1 if mon > end_mon else 0)
-        nxt = lines[i + 1] if i + 1 < len(lines) else ""
-        kind = "credit" if nxt.endswith(" CR") or nxt == "CR" else "debit"
-        rows.append(tx(f"{int(m.group(2)):02d} {m.group(1)[:3]} {year}", m.group(3),
-                       m.group(4).replace(",", ""), "AMEX-Card", kind))
-    return rows
-
-def parse_hdfccc_pdf(p: Path):
-    """HDFC credit card (Millennia): lines 'DD/MM/YYYY| HH:MM DESC (Ref# ...) [+] C 1,234.00 l'.
-    The 'C' is how the rupee sign extracts; a '+' before it marks a payment/credit."""
-    import pdfplumber
-    with pdfplumber.open(p) as pdf:
-        lines = [l.strip() for pg in pdf.pages for l in (pg.extract_text() or "").splitlines()]
-    rows = []
-    for l in lines:
-        m = re.match(r"^(\d{2}/\d{2}/\d{4})\| \d{2}:\d{2} (.+?)(?: \(Ref# [^)]*\))? (\+ )?C ?([\d,]+\.\d{2})", l)
-        if m:
-            kind = "credit" if m.group(3) else "debit"
-            rows.append(tx(m.group(1), m.group(2), m.group(4).replace(",", ""), "HDFC-Card", kind))
-    return rows
-
-def parse_generic_pdf(p: Path, source):
-    """Best-effort for other bank/card PDFs: lines that start with a date and end with an amount."""
-    import pdfplumber
-    rows = []
-    date_re = r"(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2} \w{3},? \d{2,4}|\d{1,2}-\w{3}-\d{2,4})"
-    with pdfplumber.open(p) as pdf:
-        for pg in pdf.pages:
-            for l in (pg.extract_text() or "").splitlines():
-                m = re.match(date_re + r"\s+(.+?)\s+([\d,]+\.\d{2})\s*(Cr|CR|Dr|DR)?\b", l.strip())
-                if m:
-                    kind = "credit" if (m.group(4) or "").upper() == "CR" else "debit"
-                    rows.append(tx(m.group(1), m.group(2), m.group(3).replace(",", ""), source, kind))
-    return rows
-
-def parse_csv_or_xlsx(p: Path, source):
-    """Bank-app exports: needs columns that look like Date / Description / Debit / Credit (or Amount)."""
-    df = pd.read_csv(p) if p.suffix.lower() == ".csv" else pd.read_excel(p)
-    cols = {c.lower(): c for c in df.columns.astype(str)}
-    pick = lambda *ks: next((cols[c] for c in cols for k in ks if k in c), None)
-    dc, nc = pick("date"), pick("narration", "description", "particular", "details", "remarks")
-    wc, cc, ac = pick("debit", "withdrawal"), pick("credit", "deposit"), pick("amount")
-    if not (dc and nc and (wc or ac)):
-        print(f"  ! {p.name}: couldn't find date/description/amount columns, skipped"); return []
-    rows = []
-    for _, r in df.iterrows():
-        if wc and pd.notna(pd.to_numeric(r[wc], errors="coerce")) and float(pd.to_numeric(r[wc], errors="coerce")) > 0:
-            rows.append(tx(r[dc], r[nc], pd.to_numeric(r[wc], errors="coerce"), source))
-        elif cc and pd.notna(pd.to_numeric(r[cc], errors="coerce")) and float(pd.to_numeric(r[cc], errors="coerce")) > 0:
-            rows.append(tx(r[dc], r[nc], pd.to_numeric(r[cc], errors="coerce"), source, "credit"))
-        elif ac and not wc:
-            a = pd.to_numeric(r[ac], errors="coerce")
-            if pd.notna(a) and a != 0: rows.append(tx(r[dc], r[nc], abs(a), source, "debit" if a < 0 else "credit"))
-    return rows
 
 def parse_all():
     rows, skipped = [], []
-    files = [p for p in sorted(STMT.iterdir()) if p.is_file()]
     seen = set()  # byte-identical copies (e.g. HSBC_card_* vs HSBCCC_*) would otherwise double-count
-    for p in files:
-        name, suf = p.name, p.suffix.lower()
+    for p in sorted(x for x in STMT.iterdir() if x.is_file()):
+        name = p.name
+        if name.lower().startswith(SKIP_PREFIXES):
+            continue
+        pick = reader_for(name, PROFILE)
+        if not pick:
+            continue
+        reader, source, cmap = pick
         digest = hashlib.sha1(p.read_bytes()).hexdigest()
         if digest in seen:
             print(f"  {name}: same file as one already read, skipped"); continue
-        if name.lower().startswith(("creditreport", "slicesavingsstmt", "payslip_", "cdsl-cas")):   # payslips, CDSL investment statement: read separately, not spending
-            continue  # credit reports hold no spending; slice savings comes from the slice-Savings export
-        source = name.split("_")[0]
-        if suf == ".pdf":
-            if is_locked(p):
-                u = UNLOCKED / name.replace("_LOCKED", "")
-                if not u.exists(): skipped.append(name); continue
-                p = u
-            if source.lower().startswith("slice"):
-                r = parse_slice_pdf(p)
-            elif source.upper().startswith("HSBC"):
-                r = parse_hsbc_pdf(p)
-            elif source.upper().startswith("AMEX"):
-                r = parse_amex_pdf(p)
-            elif source.upper().startswith("HDFCCC"):
-                r = parse_hdfccc_pdf(p)
-            else:
-                r = parse_generic_pdf(p, source)
-        elif suf in (".xls", ".xlsx") and source.upper().startswith("HDFC"):
-            r = parse_hdfc_xls(p)
-        elif suf in (".xls", ".xlsx", ".csv"):
-            r = parse_csv_or_xlsx(p, source)
-        else:
-            continue
+        if p.suffix.lower() == ".pdf" and is_locked(p):
+            u = UNLOCKED / name.replace("_LOCKED", "")
+            if not u.exists(): skipped.append(name); continue
+            p = u
+        msgs = []
+        r = read(p, reader, source, cmap, log=msgs.append)
+        for m in msgs:
+            print(f"  ! {m}")
         print(f"  {name}: {len(r)} transactions")
         seen.add(digest)  # only files actually read count; a skipped locked copy must not hide its twin
-        if not r and suf == ".pdf": skipped.append(name + " (format not recognised)")
+        if not r and name.lower().endswith(".pdf"): skipped.append(name + " (format not recognised)")
         rows += r
-    df = pd.DataFrame(rows).dropna(subset=["date"]).drop_duplicates()
+    df = pd.DataFrame(rows, columns=["date", "description", "amount", "source", "kind"]).dropna(subset=["date"]).drop_duplicates()
     df = add_alerts(df)
     return df, skipped
 
