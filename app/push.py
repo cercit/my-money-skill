@@ -1,7 +1,7 @@
 """Phone notifications for the My Money PWA (14 Nov 2026).
 
 How it works:
-- A VAPID key pair (the app's own push identity) lives in Windows Credential Manager ("my-money-push").
+- A VAPID key pair (the app's own push identity) lives in the system password store (Credential Manager or Keychain) ("my-money-push").
   The public half goes into the phone page; the private half never leaves this laptop.
 - When the user taps "Turn on notifications" on the phone, the browser makes a push subscription. The page
   stores it in the encrypted sync store (tick key "push"), like every other tick.

@@ -143,7 +143,7 @@ def setup():
         sys.exit("Gmail refused that app password. Nothing saved. Check it and run setup again.")
     m.logout()
     keyring.set_password(*VAULT, pw)
-    print("Gmail login works. App password saved in Windows Credential Manager.")
+    print("Gmail login works. App password saved in the system password store (Credential Manager or Keychain).")
 
 
 def all_mail(m):

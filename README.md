@@ -1,8 +1,8 @@
 # My Money
 
-A Claude skill and agent that builds a private money app on your own laptop, shaped to what you want.
+A skill (plus an agent for Claude Code) that builds a private money app on your own laptop, shaped to what you want. Works on Windows and Mac, with Claude Code, Codex or Antigravity.
 
-Type `/money setup` and Claude interviews you: what you want, what you don't want and why. It then builds only those parts from your own bank statements. At its core is a **passbook**: one real balance, then every payment in and out with its reason.
+Start setup (`/money setup` in Claude Code) and the AI interviews you: what you want, what you don't want and why. It then builds only those parts from your own bank statements. At its core is a **passbook**: one real balance, then every payment in and out with its reason.
 
 ## What it can do
 

@@ -1,7 +1,7 @@
 """Fill in habits the user forgot to tick, but ONLY where the data proves them (decision 9 Nov 2026).
 
 Runs from auto_update.py after the morning rebuild. Reads and writes the same encrypted tick store the
-phone app uses (key from Windows Credential Manager). It never changes a tick or untick the user made; it only
+phone app uses (key from the system password store (Credential Manager or Keychain)). It never changes a tick or untick the user made; it only
 adds missing ones, marked "auto" (worth half points on the Goals tab).
 
 Proven habits:
@@ -39,7 +39,7 @@ def rpc(cfg, fn, body):
 def main(dry):
     keys = vault_load()
     if not keys:
-        sys.exit("autotick: no key in Windows Credential Manager (run publish-phone.bat once).")
+        sys.exit("autotick: the phone app isn't set up yet, so there is nothing to read.")
     cfg = json.loads((HERE / "sync-config.json").read_text(encoding="utf-8"))
     sk = keys["sk"]; sid = hashlib.sha256(sk + b"|id").hexdigest(); aes = AESGCM(sk)
 

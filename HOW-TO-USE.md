@@ -4,13 +4,26 @@ A money app that lives on your laptop and is shaped to what you want. Claude bui
 
 ## First day
 
-1. **Install.** In PowerShell:
+Works on Windows and Mac, with Claude Code, Codex or Antigravity. Below, commands are written the Claude Code way; in the other tools start them like this:
+
+| Tool | To start setup | Other commands |
+|---|---|---|
+| Claude Code | `/money setup` | `/money demo`, `/money update`, `/money settings`, `/money open` |
+| Codex | `$money setup` | `$money demo`, `$money update` ... |
+| Antigravity | say "set up my money app" | "show the money demo", "update my money app" ... |
+
+1. **Install.** **Windows** (PowerShell):
    ```
-   gh repo clone cercit/my-money-skill "$HOME\.claude\skills\money"; python "$HOME\.claude\skills\money\scripts\setup.py"
+   gh repo clone cercit/my-money-skill "$HOME\my-money"; python "$HOME\my-money\scripts\setup.py"
    ```
+   **Mac** (Terminal):
+   ```
+   gh repo clone cercit/my-money-skill ~/my-money && python3 ~/my-money/scripts/setup.py
+   ```
+   Setup adds the money skill to whichever of Claude Code, Codex and Antigravity you have, and tells you how to start in each.
    Want to look first? Type `/money demo` in Claude to see the app with a made-up person's money.
 2. **Set it up.** Open Claude and type `/money setup`. Claude asks what you want, what you don't want and why, and a few facts. Say "skip" to anything.
-3. **Add statements.** Download your bank and card statements and put them in `%USERPROFILE%\.claude\skills\money\statements\`, named like `HDFC-Savings_2026-11.xlsx`. If a PDF is locked, Claude gives you a command to run in your own terminal, and you type the password there yourself.
+3. **Add statements.** Download your bank and card statements and put them in the `statements` folder inside your `my-money` folder (in your home folder), named like `HDFC-Savings_2026-11.xlsx`. If a PDF is locked, Claude gives you a command to run in your own terminal, and you type the password there yourself.
 4. **Open the app.** Type `/money open`.
 
 ## Every day
@@ -42,5 +55,5 @@ If a payment's reason isn't clear, Claude first looks for a matching receipt in 
 
 ## Your data
 
-- It is all in `%USERPROFILE%\.claude\skills\money\`: your profile, your statements, and the built app.
-- To remove everything, delete that folder and `%USERPROFILE%\.claude\agents\money-coach.md`.
+- It is all in the `my-money` folder in your home folder: your profile, your statements, and the built app.
+- To remove everything, delete that folder and the `money` skill folder(s) setup listed (for Claude Code also `.claude/agents/money-coach.md`).

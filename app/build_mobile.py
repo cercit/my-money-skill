@@ -153,7 +153,7 @@ def write_pwa_files():
         print(f"icons skipped: {ex}")
 
 
-VAULT = ("my-money-phone", "keys")   # Windows Credential Manager entry (service, user)
+VAULT = ("my-money-phone", "keys")   # the system password store (Credential Manager or Keychain) entry (service, user)
 
 
 def derive_keys(password):
@@ -260,5 +260,5 @@ if __name__ == "__main__":
             sys.exit("No saved key yet: run publish-phone.bat once and type the password.")
         keys = derive_keys(ask_password())
         vault_save(keys)
-        print("Key saved in Windows Credential Manager (not the password). Daily updates can now lock the app.")
+        print("Key saved in the system password store (Credential Manager or Keychain) (not the password). Daily updates can now lock the app.")
     build(keys)

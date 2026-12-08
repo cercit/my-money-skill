@@ -1,7 +1,7 @@
 """Daily 6 AM update (run by the scheduled Claude task after it has added new alert emails to alerts.csv).
 
 1. Rebuild transactions + Excel + dashboard from statements already unlocked (never touches passwords).
-2. Lock the dashboard for the phone with the key in Windows Credential Manager.
+2. Lock the dashboard for the phone with the key in the system password store.
 3. Upload to Vercel (only once publish-phone.bat has been run by hand the first time).
 Each run adds one line to auto-update.log.
 """
@@ -28,12 +28,15 @@ def step(name, cmd, cwd):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")   # so the 6 AM task can run it with no env prefix (security fix 2)
     results = []
-    ov_ok, _ = step("retags", [sys.executable, "overrides.py"], HERE); results.append(("retags", ov_ok))   # app re-tags -> json
+    phone = feature_on(PROFILE, "phone")                                # re-tags and auto ticks live in the phone sync store
+    if phone:
+        ov_ok, _ = step("retags", [sys.executable, "overrides.py"], HERE); results.append(("retags", ov_ok))   # app re-tags -> json
     ok, _ = step("rebuild", [sys.executable, "run.py", "--no-unlock"], HERE); results.append(("rebuild", ok))
     if ok:
-        tick_ok, _ = step("autotick", [sys.executable, "autotick.py"], HERE)   # fill missed habits from data
-        results.append(("autotick", tick_ok))                                   # a failure here doesn't stop the upload
-        if not feature_on(PROFILE, "phone"):                            # phone app off: the laptop page is all there is
+        if phone:
+            tick_ok, _ = step("autotick", [sys.executable, "autotick.py"], HERE)   # fill missed habits from data
+            results.append(("autotick", tick_ok))                                   # a failure here doesn't stop the upload
+        if not phone:                            # phone app off: the laptop page is all there is
             results.append(("phone", "off"))
             ok = False
         else:

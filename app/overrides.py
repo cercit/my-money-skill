@@ -86,7 +86,7 @@ def pull():
     from build_mobile import vault_load
     keys = vault_load()
     if not keys:
-        sys.exit("overrides: no key in Windows Credential Manager (run publish-phone.bat once).")
+        sys.exit("overrides: the phone app isn't set up yet, so there is nothing to read.")
     cfg = json.loads((HERE / "sync-config.json").read_text(encoding="utf-8"))
     sk = keys["sk"]; sid = hashlib.sha256(sk + b"|id").hexdigest()
     req = urllib.request.Request(f"{cfg['url']}/rest/v1/rpc/pf_sync_get", data=json.dumps({"p_id": sid}).encode(),
