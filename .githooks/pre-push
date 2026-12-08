@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks a push unless every test passes and the leak scan finds nothing.
+# The term list lives outside the repo: set MONEY_LEAK_TERMS, or keep it at ../Personal-Finance/docs/leak-terms.txt
+TERMS="${MONEY_LEAK_TERMS:-../Personal-Finance/docs/leak-terms.txt}"
+python -m pytest -q || { echo "pre-push: tests failed, push stopped"; exit 1; }
+if [ -f "$TERMS" ]; then
+  python scripts/leak_scan.py --terms "$TERMS" || { echo "pre-push: leak scan found personal terms, push stopped"; exit 1; }
+else
+  echo "pre-push: no leak-terms file at $TERMS, push stopped"; exit 1
+fi
