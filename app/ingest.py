@@ -18,7 +18,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 INBOX = HERE / "inbox"
-SOURCES = {"HDFC-Savings", "slice-Savings", "AMEX-Card", "HSBC-Card", "HDFC-Card", "Slice-Card", "AxisCC"}
+OLD_SOURCES = {"HDFC-Savings", "slice-Savings", "AMEX-Card", "HSBC-Card", "HDFC-Card", "Slice-Card", "AxisCC"}
+
+
+def sources(profile):
+    """(every account id, the card ids) from profile.json accounts; the old fixed names if the profile has none."""
+    accts = (profile or {}).get("accounts") or []
+    if not accts:
+        return set(OLD_SOURCES), {s for s in OLD_SOURCES if s.endswith(("-Card", "CC"))}
+    return {a["id"] for a in accts}, {a["id"] for a in accts if a.get("kind") == "card"}
 DATE = re.compile(r"\d{4}-\d\d-\d\d$")
 
 
@@ -60,6 +68,8 @@ def _append(path, header, rows, key):
 
 
 def main():
+    from money_profile import load_profile
+    SOURCES, CARDS = sources(load_profile())
     if "--scan-done" in sys.argv:
         sf = HERE / "alerts_state.json"
         st = json.loads(sf.read_text(encoding="utf-8")) if sf.exists() else {}
@@ -96,7 +106,7 @@ def main():
     stmts = []
     for i, r in enumerate(_rows("statements.json")):
         try:
-            assert r["card"] in SOURCES and r["card"].endswith(("-Card", "CC")), "card"
+            assert r["card"] in CARDS, "card"
             assert DATE.match(r["statement_date"]) and DATE.match(r["due_date"]), "dates"
             assert r["due_date"] >= r["statement_date"], "due before statement"
             stmts.append({"card": r["card"], "statement_date": r["statement_date"], "total_due": _num(r["total_due"], "statement"),

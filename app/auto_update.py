@@ -12,6 +12,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LOG = HERE / "auto-update.log"
+sys.path.insert(0, str(HERE))
+from money_profile import load_profile, feature_on  # noqa: E402
+PROFILE = load_profile()
 
 
 def step(name, cmd, cwd):
@@ -30,7 +33,11 @@ def main():
     if ok:
         tick_ok, _ = step("autotick", [sys.executable, "autotick.py"], HERE)   # fill missed habits from data
         results.append(("autotick", tick_ok))                                   # a failure here doesn't stop the upload
-        ok, _ = step("lock", [sys.executable, "build_mobile.py", "--auto"], HERE); results.append(("lock", ok))
+        if not feature_on(PROFILE, "phone"):                            # phone app off: the laptop page is all there is
+            results.append(("phone", "off"))
+            ok = False
+        else:
+            ok, _ = step("lock", [sys.executable, "build_mobile.py", "--auto"], HERE); results.append(("lock", ok))
     if ok:
         if (ROOT / "my-money" / ".vercel" / "project.json").exists():
             ok, out = step("upload", "npx --yes vercel@latest deploy --prod --yes", ROOT / "my-money")
