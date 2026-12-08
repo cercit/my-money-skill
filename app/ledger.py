@@ -30,13 +30,14 @@ def checkpoints():
             for r in csv.DictReader(fh):
                 if r.get("account") == ACC:
                     pts[r["date"][:10]] = float(r["balance"])          # later rows for the same day win
-    try:
-        from balances import hdfc_closing
-        st = hdfc_closing()
-        if st and st[0] not in pts:
-            pts[st[0]] = st[1]
-    except Exception:
-        pass
+    if ACC.startswith("HDFC"):                       # the HDFC statement's closing balance only checks an HDFC account
+        try:
+            from balances import hdfc_closing
+            st = hdfc_closing()
+            if st and st[0] not in pts:
+                pts[st[0]] = st[1]
+        except Exception:
+            pass
     return sorted(pts.items())
 
 
