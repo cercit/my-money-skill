@@ -4,13 +4,11 @@ A money app that lives on your laptop and is shaped to what you want. Claude bui
 
 ## First day
 
-Want to look first? Type `/money demo` to see the app with a made-up person's money.
-
-
 1. **Install.** In PowerShell:
    ```
    gh repo clone cercit/my-money-skill "$HOME\.claude\skills\money"; python "$HOME\.claude\skills\money\scripts\setup.py"
    ```
+   Want to look first? Type `/money demo` in Claude to see the app with a made-up person's money.
 2. **Set it up.** Open Claude and type `/money setup`. Claude asks what you want, what you don't want and why, and a few facts. Say "skip" to anything.
 3. **Add statements.** Download your bank and card statements and put them in `%USERPROFILE%\.claude\skills\money\statements\`, named like `HDFC-Savings_2026-11.xlsx`. If a PDF is locked, Claude gives you a command to run in your own terminal, and you type the password there yourself.
 4. **Open the app.** Type `/money open`.

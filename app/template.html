@@ -954,6 +954,8 @@ const BUILT = "/*__BUILT__*/";
 const WK = /*__WK__*/[];
 const WKCFG = /*__WKCFG__*/{};
 // Features from the /money setup interview (profile.json). Off = its cards, rows and buttons are hidden.
+const MAIN = T.main_bank || 'HDFC-Savings', MAIN_NAME = MAIN.replace(/-/g,' ').replace(/ Savings$/,' savings');
+const BANKS_ = (WKCFG.banks && WKCFG.banks.length) ? WKCFG.banks : ['HDFC-Savings','slice-Savings'];
 const ALLOW = T.weekly_spend_allowance || 2100;   // weekly day-to-day allowance from the profile
 const FEAT = n => !(T.features && T.features[n] && T.features[n].on === false);
 function applyFeatures(){
@@ -987,7 +989,7 @@ const GROUPS = {
 };
 const groupOf = c => Object.keys(GROUPS).find(g=>GROUPS[g].includes(c)) || 'UPI, food, shopping';
 
-const bank = TX.filter(t=>t.source==='HDFC-Savings');
+const bank = TX.filter(t=>t.source===MAIN);
 const isOut = t => t.kind==='debit' && t.category!=='Self transfers';
 const months = [...new Set(bank.map(t=>t.month))].sort();
 const lastTxDate = TX.map(t=>t.date).sort().pop();
@@ -1559,11 +1561,11 @@ function initNotes(){
 const numIn = s => { const m=String(s||'').replace(/,/g,'').match(/\d+(\.\d+)?/); return m?+m[0]:null; };
 const dayOf = ms => isoD(new Date(ms));
 function bankNow(){
-  const A=(T.balances||{}).accounts||[], h=A.find(a=>a.name==='HDFC savings'), rest=A.filter(a=>a!==h);
-  let hdfc=h?h.balance:null, how=h?h.how:'no HDFC statement yet', ok=h?h.ok:false, asOf=h?h.as_of:null;
+  const A=(T.balances||{}).accounts||[], h=A.find(a=>a.name===MAIN_NAME||a.name==='HDFC savings'), rest=A.filter(a=>a!==h);
+  let hdfc=h?h.balance:null, how=h?h.how:`no ${MAIN_NAME} statement yet`, ok=h?h.ok:false, asOf=h?h.as_of:null;
   const set=ticks['bankset'];
   if(set && set.at && (!h || !h.anchor || dayOf(set.at)>=h.anchor)){          // a balance the user typed wins when newer
-    const d=dayOf(set.at), after=TX.filter(t=>t.source==='HDFC-Savings' && t.date>d);
+    const d=dayOf(set.at), after=TX.filter(t=>t.source===MAIN && t.date>d);
     hdfc=set.a+sum(after.map(t=>t.kind==='credit'?t.amount:-t.amount)); ok=hdfc>=0;
     how=`you typed ${inr(set.a)} on ${dNice(d)}`+(after.length?` + ${after.length} payment${after.length>1?'s':''} since`:'');
     asOf=after.reduce((m,t)=>t.date>m?t.date:m, d);
@@ -1587,10 +1589,10 @@ function moneySheet(kind){
   const b=bankNow(), p=pocketNow(), R=(l,v)=>`<div class="shrow"><span>${l}</span><b class="amt">${v}</b></div>`;
   const body = kind==='bank'
     ? `<h2>🏦 Money in the bank</h2>
-       ${b.hdfc!=null?R('HDFC savings', b.ok?inr(b.hdfc):'<span class="bad">can\'t work out</span>'):''}${b.rest.map(a=>R(esc(a.name),inr(a.balance))).join('')}
+       ${b.hdfc!=null?R(MAIN_NAME, b.ok?inr(b.hdfc):'<span class="bad">can\'t work out</span>'):''}${b.rest.map(a=>R(esc(a.name),inr(a.balance))).join('')}
        ${b.ok?R('<b>Total</b>',inr(b.total)):''}
-       <p class="rt-meta" style="margin-top:8px">${esc(b.how)}.${b.ok?'':' Some money coming in is missing from the bank alerts, so the number would be wrong.'} Type today's HDFC balance from your bank app and it carries on from there.</p>
-       <input id="ms-in" inputmode="decimal" placeholder="HDFC balance now, e.g. 12500">
+       <p class="rt-meta" style="margin-top:8px">${esc(b.how)}.${b.ok?'':' Some money coming in is missing from the bank alerts, so the number would be wrong.'} Type today's ${MAIN_NAME} balance from your bank app and it carries on from there.</p>
+       <input id="ms-in" inputmode="decimal" placeholder="${MAIN_NAME} balance now, e.g. 12500">
        ${T.ledger&&T.ledger.passbook?`<button class="ra-link" style="width:100%;margin-top:8px" onclick="passbookSheet()">📗 Passbook · ${T.ledger.passbook.lines.length-1} lines from ${raD(T.ledger.passbook.start.date)}</button>`:''}
        ${T.ledger?`<button class="ra-link" style="width:100%;margin-top:8px" onclick="ledgerSheet()">📒 Day-by-day ledger${(T.ledger.open_gaps||[]).length?` · ${T.ledger.open_gaps.length} gap${T.ledger.open_gaps.length>1?'s':''}`:''}</button>`:''}`
     : `<h2>👛 Cash in your pocket</h2>
@@ -1635,7 +1637,7 @@ var B2_ST = {trial:'Trial', 'not-open':'Opens soon', planning:'Planning', grace:
 function b2MonthName(m){ return new Date(m+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long'}); }
 function b2Shift(m,n){ const d=new Date(m+'-01T00:00:00'); d.setMonth(d.getMonth()+n); return isoD(d).slice(0,7); }
 function b2Safe(){ try{ const R=T.ra, b=bankNow(); if(!R||!R.salary||!(b.ok&&b.hdfc!=null)) return null;
-  const td=isoD(today), pay=R.salary.next, due=R.bills.filter(x=>x.source==='HDFC-Savings'&&x.next>=td&&x.next<=pay);
+  const td=isoD(today), pay=R.salary.next, due=R.bills.filter(x=>x.source===MAIN&&x.next>=td&&x.next<=pay);
   return Math.round(b.total - sum(due.map(x=>x.amount)) - sum((T.cards||[]).map(c=>raOwed(c))) + Math.max(0,pocketNow().v)); }catch(e){ return null; } }
 function b2Calc(m){
   const B=T.budget2, M=B.months[m]; if(!M) return null;
@@ -1733,7 +1735,7 @@ function raSafe(R){
   const el=document.getElementById('ra-safe'); if(!el) return;
   if(!R.salary){ el.style.display='none'; return; }
   const td=isoD(today), pay=R.salary.next, left=Math.max(1,raDays(pay));
-  const due=R.bills.filter(b=>b.source==='HDFC-Savings' && b.next>=td && b.next<=pay);
+  const due=R.bills.filter(b=>b.source===MAIN && b.next>=td && b.next<=pay);
   const cards=(T.cards||[]).filter(c=>raOwed(c)>0);
   const dueAmt=sum(due.map(b=>b.amount))+sum(cards.map(c=>c.owed));
   const b=bankNow();
@@ -1760,7 +1762,7 @@ function raNeeds(R){
   if(need) items.push({i:'💬', t:`${need} chat message${need>1?'s':''} need${need>1?'':'s'} you`, s:'Open the chat to answer', go:openChat});
   const B2=T.budget2, curM=isoD(today).slice(0,7), CM=B2&&B2.months[curM];
   if(CM && CM.salary && Math.abs(CM.salary-B2.salary)>100) items.push({i:'💼', t:`Salary came in at ${raA(CM.salary)}`, s:`Your fixed salary is ${raA(B2.salary)}. A raise, a one-time extra, or a cut? Tell the chat.`, go:openChat});
-  const recentIn=TX.filter(t=>t.kind==='credit' && ['HDFC-Savings','slice-Savings'].includes(t.source) && raDays(t.date)>=-35);
+  const recentIn=TX.filter(t=>t.kind==='credit' && BANKS_.includes(t.source) && raDays(t.date)>=-35);
   const tagged=t=>t.retag || (T.note_tagged||[]).includes(txKey(t));   // tagged in the app or through the chat
   const unk=recentIn.filter(t=>t.category==='Income: other' && t.amount>=1000 && !tagged(t));
   if(unk.length) items.push({i:'❓', t:`${raA(sum(unk.map(t=>t.amount)))} came in: what is it?`, s:unk.slice(0,2).map(t=>`${esc(t.description.slice(0,24))} ${inr(t.amount)}`).join(' · ')+'. Tag it so the budget counts it right.', go:()=>raTxSheet('Money in to tag', unk)});
@@ -1773,7 +1775,7 @@ function raNeeds(R){
   if(LG){ (LG.open_gaps||[]).forEach(p=>{ const asked=ticks['ledgerasked:'+p.ref];
       items.push({i:asked?'⏳':'🔍', t:`${raA(Math.abs(p.gap))} ${p.gap<0?'went out':'came in'} ${raD(p.from)}–${raD(p.to)} with no record`,
         s:asked?'You answered in the chat. The 6 AM run adds it.':'Your bank balance doesn\'t match the payments on record. Where did it go?', go:()=>ledgerGapSheet(p)}); });
-    if(LG.days_since_check!=null && LG.days_since_check>2) items.push({i:'🏦', t:"Type today's HDFC balance",
+    if(LG.days_since_check!=null && LG.days_since_check>2) items.push({i:'🏦', t:`Type today's ${MAIN_NAME} balance`,
         s:`Last real balance was ${raD(LG.last_check.date)} (${LG.days_since_check} days ago). It keeps the ledger true.`, go:()=>moneySheet('bank')}); }
   const untag=TX.filter(t=>t.kind==='debit' && t.category==='Other' && !tagged(t) && raDays(t.date)>=-30);
   if(untag.length) items.push({i:'🏷️', t:`${untag.length} payment${untag.length>1?'s':''} need${untag.length>1?'':'s'} a tag`, s:untag.slice(0,3).map(t=>raA(t.amount)).join(' · '), go:()=>raTxSheet('Payments to tag', untag)});
@@ -1789,7 +1791,7 @@ function raNeeds(R){
 function ledgerGapSheet(p){
   const out=p.gap<0, R=(l,v)=>shRow(l,v,true);
   showSheet(`<div class="sh-e" style="font-size:44px">🔍</div><h2>${raA(Math.abs(p.gap))} ${out?'went out':'came in'} with no record</h2>
-    <p class="rt-meta">Between ${raD(p.from)} and ${raD(p.to)} your HDFC balance moved by more than the payments we know about.</p>
+    <p class="rt-meta">Between ${raD(p.from)} and ${raD(p.to)} your ${MAIN_NAME} balance moved by more than the payments we know about.</p>
     <div class="enc-rows" style="margin:10px 0">${R(`Bank said on ${raD(p.from)}`, inr(p.open))}${R('Money in on record', '+'+inr(p.in))}${R('Money out on record', '−'+inr(p.out))}${R('So it should have been', inr(p.expected))}${R(`Bank said on ${raD(p.to)}`, inr(p.close))}${R('<b>Not on record</b>', (out?'−':'+')+inr(Math.abs(p.gap)))}</div>
     <p class="rt-meta">Cash, a UPI payment with no alert, a fee? Tell the chat in a line ("the ${inr(Math.abs(p.gap))} was rent cash"). Don't know? Say "unknown" and it is booked as unknown.</p>
     <button class="b2-save" id="lg-ans">Answer in chat</button>
@@ -1807,7 +1809,7 @@ function passbookSheet(){                            // one line per alert from 
     if(x.type==='check') return `<div class="pb-row pb-check"><span>${raD(x.date)} · 🏦 Bank said ${inr(x.amount)} ${x.ok?'✓':'⚠'}</span><span></span><b class="amt">${inr(x.amount)}</b></div>`;
     const inn=x.type==='credit'||(x.type==='gap'&&x.sign>0);
     return `<div class="pb-row${x.type==='gap'?' pb-gap':''}"><span>${raD(x.date)} · ${esc(x.type==='gap'?x.what:nice(x.what))}<small class="rt-meta">${esc(x.reason)}</small></span><span class="${inn?'good':''}">${inn?'+':'−'}${inr(x.amount)}</span><b class="amt">${inr(x.bal)}</b></div>`; };
-  showSheet(`<div class="msheet"><h2>📗 HDFC passbook</h2>
+  showSheet(`<div class="msheet"><h2>📗 ${esc(MAIN_NAME)} passbook</h2>
     <p class="rt-meta">Starts from ${inr(PB.start.balance)} on ${raD(PB.start.date)}. Every alert adds or takes away, with its reason. 🏦 lines are real balances from the bank; ✓ means we matched it.</p>
     <div class="enc-rows" style="margin:8px 0">${shRow('Money in', '+'+inr(PB.in), true)}${shRow('Money out', '−'+inr(PB.out), true)}${shRow('<b>Balance now</b>', inr(PB.now), true)}</div>
     <div class="pb-head"><span>Date · what · why</span><span>In / out</span><span>Balance</span></div>
@@ -1817,7 +1819,7 @@ function passbookSheet(){                            // one line per alert from 
 function ledgerSheet(){
   const LG=T.ledger; if(!LG) return;
   const days=(LG.days||[]).slice().reverse();
-  showSheet(`<div class="msheet"><h2>📒 HDFC day by day</h2>
+  showSheet(`<div class="msheet"><h2>📒 ${esc(MAIN_NAME)} day by day</h2>
     <p class="rt-meta">Balance at the end of each day, from your payments. ✓ = a real balance from the bank or from you. ⚠ = the bank's number didn't match.</p>
     ${days.map(d=>`<details class="lg-day"><summary><span>${raD(d.date)}${d.check!=null?(d.gap?' ⚠':' ✓'):''}</span><span class="lg-io">${d.in?'<span class="good">+'+inr(d.in)+'</span> ':''}${d.out?'−'+inr(d.out):''}</span><b class="amt">${inr(d.bal)}</b></summary>
       ${d.check!=null?`<div class="shrow"><span>🏦 Bank said</span><b class="amt">${inr(d.check)}</b></div>`:''}
@@ -1878,7 +1880,7 @@ function raMonthView(R){
     <div class="ra-q">Plan vs actual</div>
     <div class="ra-row"><span>Fixed (EMIs, rent, cash)<small>${raA(cur.fixed)} of ${raA(cur.fixed_plan)}</small></span><span></span><span class="ra-tag ${fxTag[1]}">${fxTag[0]}</span></div>
     ${C.lines.map(l=>{ const t=raTag(l.proj,l.usual); return `<div class="ra-row"><span>${esc(l.name)}<small>${raA(l.now)} so far · usual ${raA(l.usual)}</small></span><span class="v">${raA(l.proj)}</span><span class="ra-tag ${t[1]}">${t[0]}</span></div>`; }).join('')}
-    ${(()=>{ const lc=TX.filter(t=>!['HDFC-Savings','slice-Savings'].includes(t.source)).map(t=>t.date).sort().pop()||''; return lc<cur.from ? `<div class="ra-note">Card spending since ${raD(cur.from)} is not in yet (latest card data is ${lc?raD(lc):'missing'}). It comes in with the card statements, so food and shopping may look low.</div>` : ''; })()}
+    ${(()=>{ const lc=TX.filter(t=>!BANKS_.includes(t.source)).map(t=>t.date).sort().pop()||''; return lc<cur.from ? `<div class="ra-note">Card spending since ${raD(cur.from)} is not in yet (latest card data is ${lc?raD(lc):'missing'}). It comes in with the card statements, so food and shopping may look low.</div>` : ''; })()}
     <p class="ra-sub" style="margin-top:8px">Middle number = where it ends up at your usual pace. "Usual" is the middle of your last 3 pay cycles.</p>
     ${C.biggest?`<div class="ra-note"><b>Biggest change:</b> ${esc(C.biggest.name)} is heading for ${raA(C.biggest.proj)}, against a usual ${raA(C.biggest.usual)}.</div>`:''}`;
   return h;
@@ -1889,7 +1891,7 @@ function raBillsView(R){
   const up=R.bills.filter(b=>b.next>=td && b.next<=end).map(b=>({...b, inc:false}));
   if(R.salary && R.salary.next<=end) up.push({name:'Salary in', amount:R.salary.expected, next:R.salary.next, kind:'expected', inc:true});
   up.sort((a,b)=>a.next<b.next?-1:1);
-  const src=b=>b.inc?'expected':b.source==='HDFC-Savings'?(b.kind==='cash'?'cash from the ATM':b.kind):`${b.kind} · on the card`;
+  const src=b=>b.inc?'expected':b.source===MAIN?(b.kind==='cash'?'cash from the ATM':b.kind):`${b.kind} · on the card`;
   return `<div class="ra-lab">Repeating payments</div><div class="ra-big">${raA(monthly)}</div>
     <div class="ra-sub">a month · ${raA(monthly*12)} a year · ${R.bills.length} found automatically</div>
     <div class="ra-q">Coming up · next 30 days</div>
@@ -2002,6 +2004,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
 
 // ================= DAILY CHECK-IN (opening the app keeps the streak alive) =================
 function checkIn(){
+  if(!FEAT('habits')) return;                       // habits off: no check-in, no points
   const k='ci:'+isoD(today); if(ticks[k]) return;
   setTick(k, true); renderActions(); buzz([20,40,20]);
   const g=window.__game||{streak:1}, c=window.__ci||{run:1};
@@ -2324,7 +2327,7 @@ window.addEventListener('resize', ()=>{ clearTimeout(window.__tmT); window.__tmT
 // what each card was used for: one stacked bar per card
 const CARD_NAME = {'AMEX-Card':'AMEX','HSBC-Card':'HSBC','HDFC-Card':'HDFC','Slice-Card':'slice','AxisCC':'Axis'};
 function drawCardMix(){
-  const rows = TX.filter(t=>t.source!=='HDFC-Savings' && t.source!=='slice-Savings' && t.kind==='debit');
+  const rows = TX.filter(t=>!BANKS_.includes(t.source) && t.kind==='debit');
   const cards = {}; rows.forEach(t=>{ const c=(cards[t.source] ||= {total:0, by:{}}); c.total+=t.amount; c.by[t.category]=(c.by[t.category]||0)+t.amount; });
   const overall = {}; rows.forEach(t=>overall[t.category]=(overall[t.category]||0)+t.amount);
   const top = Object.entries(overall).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);

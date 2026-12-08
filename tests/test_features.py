@@ -76,3 +76,5 @@ def test_template_has_no_personal_leftovers():
     assert "75000" not in html and "75,000" not in html
     assert "||1600" not in html
     assert not re.search(r"\bcoins?\b", html, re.I), re.findall(r".{30}\bcoins?\b.{30}", html, re.I)[:5]
+    assert "source==='HDFC-Savings'" not in html and "HDFC balance" not in html and "HDFC passbook" not in html
+    assert "if(!FEAT('habits')) return;" in html                     # no check-in points when habits are off
