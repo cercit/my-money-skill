@@ -16,8 +16,15 @@ WINDOW_DAYS = 90
 LOOSE = {"Other", "UPI to people/shops", "Small UPI (≤₹200)"}      # tags a refund pair may replace on the debit
 
 
+KEEP_IN = {"Income: salary", "Income: bonus", "Income: borrowing", "Income: card cash-out", "Income: own money moved", "Self transfers"}
+
+
+KEEP_OUT = {"Self transfers", "Card bill payments", "Investing", "Loan EMI / repayment", "Card cash-out (CRED / wallet)"}
+
+
 def _replaceable_credit(cat):
-    return cat.startswith("Income: other") or cat in LOOSE
+    """Any credit except real income or own money: a payee re-tag meant for the payment (say "Bills") also lands on its refund."""
+    return cat not in KEEP_IN
 
 
 def pair_refunds(df):
@@ -31,7 +38,7 @@ def pair_refunds(df):
         k = keys[ci]
         if not k:
             continue
-        cand = df[(df.kind == "debit") & (keys == k) & ((df.amount - c.amount).abs() <= 1)
+        cand = df[(df.kind == "debit") & ~df.category.isin(KEEP_OUT) & (keys == k) & ((df.amount - c.amount).abs() <= 1)
                   & (df.date <= c.date) & (df.date >= c.date - pd.Timedelta(days=WINDOW_DAYS))]
         cand = cand[~cand.index.isin(used)]
         if cand.empty:

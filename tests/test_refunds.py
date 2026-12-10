@@ -73,3 +73,15 @@ def test_template_isout_excludes_refunded_purchase():
     html = (APP / "template.html").read_text(encoding="utf-8")
     line = next(l for l in html.splitlines() if l.startswith("const isOut"))
     assert "Refunded purchase" in line
+
+
+def test_own_money_moved_out_and_back_is_not_a_refund():
+    df = pair_refunds(frame([("2026-05-07", "UPI-MR TEST PERSON-x@slc-SELF TRANSFER", 2000, "debit", "Self transfers"),
+                             ("2026-05-25", "UPI-MR TEST PERSON-x@slc-PAYMENT FROM WALLET", 2000, "credit", "Income: other")]))
+    assert list(df.category) == ["Self transfers", "Income: other"]
+
+
+def test_refund_pairs_even_when_the_payee_was_retagged_as_a_bill():
+    df = pair_refunds(frame([("2026-11-25", "UPI-ACME RESEARCH-x@axis", 1500, "debit", "Bills & utilities"),
+                             ("2026-12-10", "UPI-ACME RESEARCH refund", 1500, "credit", "Bills & utilities")]))
+    assert list(df.category) == ["Refunded purchase", "Refund"]
