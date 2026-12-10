@@ -9,7 +9,7 @@ FIXED = ["Loan EMI / repayment", "Insurance", "Mandates (other)", "Rent", "Cash 
 CARD_BILLS = ["Card bill payments"]
 COINS = [__import__("money_profile").load_profile()["pause"]["label"]]   # the spending the user pauses
 SAVED = ["Investing"]
-SKIP = ["Self transfers"]            # moving money between his own accounts: neither in nor out
+SKIP = ["Self transfers", "Refunded purchase"]            # moving money between his own accounts: neither in nor out
 def _banks():
     """The user's bank accounts from profile.json; the old two names if the profile lists none."""
     ids = [a["id"] for a in __import__("money_profile").load_profile()["accounts"] if a.get("kind", "bank") == "bank"]
@@ -53,6 +53,7 @@ def cashflow_rows(rows):
             elif c == "Income: borrowing": m["borrowed"] += a
             elif c == "Income: card cash-out": m["cashout"] += a
             elif c == "Income: own money moved": m["own"] += a
+            elif c == "Refund": continue           # cancels a payment already left out
             else: m["other_in"] += a
         else:
             if c in SKIP: continue
@@ -81,7 +82,7 @@ def cashflow_rows(rows):
 # Counts real spending wherever it happened: bank UPI/cash AND card purchases.
 # Card bill payments are left out (the card purchases are already counted), as are
 # moving your own money, investing, card cash-outs and one-off loan payoffs.
-WEEK_SKIP = ["Self transfers", "Investing", "Card bill payments", "Card cash-out (CRED / wallet)"]
+WEEK_SKIP = ["Self transfers", "Refunded purchase", "Investing", "Card bill payments", "Card cash-out (CRED / wallet)"]
 WEEK_IN = ["Income: salary", "Income: other", "Income: bonus"]
 
 WEEK_COLUMNS = [

@@ -9,7 +9,7 @@ build_dashboard.py passes the result to the page as tracker["budget_sim"].
 """
 from cashflow import BANKS, ONE_OFF_LOAN
 
-SKIP_OUT = {"Card bill payments", "Self transfers", "Card cash-out (CRED / wallet)"}
+SKIP_OUT = {"Card bill payments", "Self transfers", "Card cash-out (CRED / wallet)", "Refunded purchase"}
 SKIP_IN = {"Income: own money moved"}
 
 

@@ -283,6 +283,7 @@ def report(df, skipped):
     df["category"] = [categorise(d, a, k) for d, a, k in zip(df.description, df.amount, df.kind)]
     df = tag_rides(df.reset_index(drop=True))
     import overrides; df = overrides.apply(df)   # the user's re-tags from the app win over the rules
+    from refunds import pair_refunds; df = pair_refunds(df)   # a refund cancels the payment it undoes
     df = split_rent(df)                         # rent share of the cash withdrawals -> 'Rent'
     df["month"] = df.date.dt.strftime("%Y-%m")
     # Salary paid at month end is next month's pay (31 Oct credit = November salary), so it counts there.

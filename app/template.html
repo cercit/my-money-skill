@@ -990,7 +990,7 @@ const GROUPS = {
 const groupOf = c => Object.keys(GROUPS).find(g=>GROUPS[g].includes(c)) || 'UPI, food, shopping';
 
 const bank = TX.filter(t=>t.source===MAIN);
-const isOut = t => t.kind==='debit' && t.category!=='Self transfers';
+const isOut = t => t.kind==='debit' && t.category!=='Self transfers' && t.category!=='Refunded purchase';
 const months = [...new Set(bank.map(t=>t.month))].sort();
 const lastTxDate = TX.map(t=>t.date).sort().pop();
 const curMonth = lastTxDate.slice(0,7);
