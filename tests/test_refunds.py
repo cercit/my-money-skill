@@ -85,3 +85,9 @@ def test_refund_pairs_even_when_the_payee_was_retagged_as_a_bill():
     df = pair_refunds(frame([("2026-11-25", "UPI-ACME RESEARCH-x@axis", 1500, "debit", "Bills & utilities"),
                              ("2026-12-10", "UPI-ACME RESEARCH refund", 1500, "credit", "Bills & utilities")]))
     assert list(df.category) == ["Refunded purchase", "Refund"]
+
+
+def test_own_money_moved_is_not_a_refund_even_after_a_payee_retag():
+    df = pair_refunds(frame([("2026-05-07", "UPI-MR TEST PERSON-x@slc-SELF TRANSFER", 2000, "debit", "Subscriptions & digital"),
+                             ("2026-05-25", "UPI-MR TEST PERSON-x@slc-SELF TRANSFER BACK", 2000, "credit", "Income: other")]))
+    assert "Refund" not in set(df.category) and "Refunded purchase" not in set(df.category)
